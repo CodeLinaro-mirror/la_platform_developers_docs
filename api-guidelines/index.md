@@ -188,7 +188,7 @@ to enhance the functionality of specifying or retrieving a field. In such cases,
 the fields should be named using standard variable naming conventions, ex.
 `Point.x` and `Point.y`.
 
-### Exposed fields should be marked final {#public-final-fields .numbered}
+### Exposed fields should be marked final {#mutable-bare-field .numbered}
 
 Raw fields are strongly discouraged (@see
 [Do not expose raw fields](#avoid-raw-fields)). But in the rare situation where
