@@ -1245,6 +1245,17 @@ definitions reduces coupling between types. An ideal conversion needs only
 public API access to the original object. This proves by example that a
 developer can write analogous conversions to their own preferred types as well.
 
+#### Throw appropriate specific exceptions {#appropriate-exception .numbered}
+
+Methods must not throw generic exceptions such as `java.lang.Exception` or
+`java.lang.Throwable`, instead an approriate specific exception has to be used
+like `java.lang.NullPointerException` to allow developers to handle exceptions
+without being overly broad.
+
+Methods that take no parameters should throw `java.lang.IllegalStateException`
+instead of `java.lang.IllegalArgumentException` or
+`java.lang.NullPointerException`.
+
 ## Listeners and Callbacks {#callbacks .numbered}
 
 These are the rules around the classes and methods used for listener/callback
