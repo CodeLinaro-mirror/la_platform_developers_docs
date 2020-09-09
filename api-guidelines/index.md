@@ -118,7 +118,7 @@ public class IntentHelper extends Service {}
 public class IntentService extends Service {}
 ```
 
-### Do not use `CompletableFuture` or `Future` {#classes-avoid-completablefuture .numbered}
+### Do not use `CompletableFuture` or `Future` {#bad-future .numbered}
 
 `java.util.concurrent.CompletableFuture` has a large API surface that permits
 arbitrary mutation of the future's value and has error-prone defaults
