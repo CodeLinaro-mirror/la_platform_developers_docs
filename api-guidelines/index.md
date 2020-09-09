@@ -484,6 +484,11 @@ parameters (ex. `Runnable`, listeners) overrides this guideline. In cases where
 a developer could reasonably expected to write the body of a SAM class as a
 lambda, the SAM class parameter should be placed last.**
 
+### Do not remove default parameter values {#default-value-removal .numbered}
+
+If a method has shipped with a parameter with a default value, removal
+of the default value is a source incompatible change.
+
 ### The most distinctive and identifying method parameters should be first {#distinctive-params-first .numbered}
 
 If you have a method with multiple parameters, put the most relevant ones first.
