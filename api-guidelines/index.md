@@ -810,7 +810,7 @@ public void setDataSource(File file)
 public void setDataSource(InputStream stream)
 ```
 
-### Take and return raw primitives instead of boxed versions {#raw-primitives .numbered}
+### Take and return raw primitives instead of boxed versions {#auto-boxing .numbered}
 
 If you need to communicate missing or null values, consider using `-1`,
 `Integer.MAX_VALUE`, or `Integer.MIN_VALUE`.
