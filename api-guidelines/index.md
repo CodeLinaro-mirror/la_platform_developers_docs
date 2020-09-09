@@ -543,11 +543,11 @@ Optional, e.g. `@Nullable`, arguments should be moved to setter methods. The
 Builder constructor should throw an `NullPointerException` (consider using
 `Preconditions.checkNotNull`) if any required arguments are not specified.
 
-#### Builder classes _should_ be a static inner class of their built type {#builders-static-inner .numbered}
+#### Builder class _should_ be a final static inner class of their built type {#builders-static-inner .numbered}
 
 For the sake of logical organization within a package, builder classes should
-typically be exposed as inner classes of their built types, ex. `Tone.Builder`
-rather than `ToneBuilder`.
+typically be exposed as final inner classes of their built types,
+ex. `Tone.Builder` rather than `ToneBuilder`.
 
 #### Builder setters should take `@Nullable` arguments if the builder has newBuilder constructor {#builders-nullable-setters .numbered}
 
@@ -597,6 +597,10 @@ Result r = v.performSomeAction();
 Key k = callSomeMethod(r);
 map.put(k, v);
 ```
+
+#### Builder _should_ not have getters {#getter-on-builder .numbered}
+
+Getter should be on the built object, not the builder.
 
 #### Builder setters must have corresponding getters on the built class {#builders-symmetric-setters .numbered}
 
