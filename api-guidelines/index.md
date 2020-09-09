@@ -1811,7 +1811,7 @@ For high-performance scenarios, use an `int` or `long` with `@IntDef`. For
 low-performance scenarios, consider a `Set<EnumType>`. For raw binary data, use
 `byte[]`.
 
-### Prefer `android.net.Uri`. {#prefer-android-uri .numbered}
+### Prefer `android.net.Uri`. {#android-uri .numbered}
 
 `android.net.Uri` is the preferred encapsulation for URIs in Android APIs.
 
