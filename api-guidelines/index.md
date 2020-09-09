@@ -1743,7 +1743,7 @@ variables.
 The `android.*` package hierarchy has an implicit ordering, where lower-level
 packages cannot depend on higher-level packages.
 
-### Avoid referring to Google, other companies, and their products {#7-avoid-referring-to-google-other-companies-and-their-products .numbered}
+### Avoid referring to Google, other companies, and their products {#mentions-google .numbered}
 
 The Android platform is an open-source project and aims to be vendor neutral.
 The API should be generic and equally usable by system integrators or
