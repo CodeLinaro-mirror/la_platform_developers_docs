@@ -202,7 +202,7 @@ a field is exposed as a public field, mark that field `final`.
 
 These are rules about public constants.
 
-### Flag constants should be non-overlapping `int` or `long` values {.numbered}
+### Flag constants should be non-overlapping `int` or `long` values {#overlapping-constants .numbered}
 
 “Flags” implies bits that can be combined into some union value. If this is not
 the case, do not call the variable/constant “flag”.
