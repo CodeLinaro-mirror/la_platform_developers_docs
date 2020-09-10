@@ -1712,8 +1712,9 @@ consider simply using a `Bundle` instead.
 
 ### Parcelable implementations must have public `CREATOR` field {#parcelable-creator .numbered}
 
-If a class implements `Parcelable`, then its `CREATOR` field must also be public
-API.
+Parcelable inflation is exposed through CREATOR, not raw constructors. If a
+class implements `Parcelable`, then its `CREATOR` field must also public API and
+the class constructor must be private.
 
 ### Use CharSequence for UI strings {#charsequence-ui-string .numbered}
 
