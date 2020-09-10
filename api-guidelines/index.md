@@ -174,6 +174,11 @@ public final class Log {
 }
 ```
 
+### Singleton classes should use `getInstance()` method {#singleton-class .numbered}
+
+Singleton classes must have private constructors and only be acquired through
+static `getInstance()` methods.
+
 ## Fields [F] {#fields .numbered}
 
 These rules are about public fields on classes.
