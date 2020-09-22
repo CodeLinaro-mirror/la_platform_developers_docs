@@ -784,6 +784,47 @@ functionality in cases where external access would have been just as good.
 
 If you override one, you must override the other.
 
+### Implement `toString` for data classes {#toString .numbered}
+
+Data classes are encouraged to override `toString`, to help developers debug
+their code.
+
+#### Document whether the output is for program behavior or debugging {#tostring-document-debug .numbered}
+
+Decide whether you want program behavior to rely on your implementation or not.
+For example,
+[UUID.toString()](https://developer.android.com/reference/java/util/UUID#toString\(\))
+and
+[File.toString()](https://developer.android.com/reference/java/io/File#toString\(\))
+document their specific format for programs to use. If you are exposing
+information for debugging only, like
+[Intent](https://developer.android.com/reference/android/content/Intent#toString\(\)),
+simply inherit docs from the superclass.
+
+#### Do not include extra information {#tostring-no-extra .numbered}
+
+All the information available from `toString()` should also be available through
+the public API of the object. Otherwise, you are encouraging developers to parse
+and rely on your `toString()` output, which will prevent future changes. A good
+practice is to implement `toString()` using only the object's public API.
+
+#### Discourage reliance on debug output {#defensive-format .numbered}
+
+While it's impossible to *prevent* developers from depending on debug output,
+including the `System.identityHashCode` of your object in its `toString()`
+output will make it very unlikely that two different objects will have equal
+`toString()` output.
+
+```java
+@Override
+public String toString() {
+  return getClass().getSimpleName() + "@" + Integer.toHexString(System.identityHashCode(this)) + " {mFoo=" + mFoo + "}";
+}
+```
+
+This can effectively discourage developers from writing test assertions like
+`assertThat(a.toString()).isEqualTo(b.toString())` on your objects.
+
 ### Use createFoo when returning newly created objects {#create-methods .numbered}
 
 Use create, not get, for methods that will create return values.
