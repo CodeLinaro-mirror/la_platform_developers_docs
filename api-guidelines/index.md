@@ -54,6 +54,14 @@ best practices related to writing Kotlin-friendly APIs in Java. Some of these
 guidelines are reflected in the recommendations on this site; however, the link
 may contain slightly newer information that has not yet been propagated.
 
+### Acronyms should not be capitalized in method names {#acronyms-in-method-name .numbered}
+
+For example: method name should be `runCtsTests` and not `runCTSTests`.
+
+### Names shouldn't end with Impl {#dont-end-with-impl .numbered}
+
+This exposes implementation details, avoid that.
+
 ## Classes [CL] {#classes .numbered}
 
 These are rules about classes, interfaces, and inheritance.
@@ -198,6 +206,10 @@ the fields should be named using standard variable naming conventions, ex.
 Raw fields are strongly discouraged (@see
 [Do not expose raw fields](#avoid-raw-fields)). But in the rare situation where
 a field is exposed as a public field, mark that field `final`.
+
+### Internal fields should not be exposed {#internal-fields .numbered}
+
+Do not reference internal field names in public API.
 
 ### Use public instead of protected {#public-fields .numbered}
 
@@ -639,6 +651,12 @@ public class Tone {
   public @NonNull List<DtmfConfig> getDtmfConfigs();
 }
 ```
+
+#### Builder classes are expected to declare a build() method {#builder-must-declare-build .numbered}
+
+#### Builder method naming {#builder-method-naming .numbered}
+
+Builder methods names should use `setFoo()` / `addFoo()` / `clearFoo()` style.
 
 ### Do not expose internal locks {#avoid-synchronized .numbered}
 
@@ -1542,6 +1560,21 @@ public void schedule(Runnable runnable)
 
 public void schedule(int delay, Runnable runnable)
 ```
+
+### Callback class names should be singular {#callback-class-singular .numbered}
+
+Use `MyObjectCallback` instead of `MyObjectCallbacks`.
+
+### Name should end with Callback and not Observer {#observer-should-be-callback .numbered}
+
+Use `MyObjectCallback` instead of `MyObjectObserver`.
+
+### Callbacks should be abstract class instead of interface {#callback-abstract-instead-of-interface .numbered}
+
+This is to enable extension in future API levels. Interfaces can not safely add
+methods without breaking binary and source compatibility.
+
+### Callback method names should be of the format `on<Something>` {#callback-method-naming .numbered}
 
 ## Docs [D] {#docs .numbered}
 
