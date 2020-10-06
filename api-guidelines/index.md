@@ -12,9 +12,10 @@ general advice on rules that cannot be easily codified into that tool.
 
 ## API Lint tool {#apilint}
 
-[The API Lint tool is part of the Android source tree here](https://cs.android.com/android/platform/superproject/+/master:tools/metalava/src/main/java/com/android/tools/metalava/ApiLint.kt)
-
-API Lint runs as part of the platform build. You can run it manually with:
+[API Lint](https://cs.android.com/android/platform/superproject/+/master:tools/metalava/src/main/java/com/android/tools/metalava/ApiLint.kt)
+is integrated into the Metalava static analysis tool and runs as part of the
+platform build. You can run it manually from an [AOSP checkout](https://source.android.com/setup/build/downloading)
+with:
 
 ```bash
 # Run lint on public API
@@ -53,6 +54,14 @@ Please also review the
 best practices related to writing Kotlin-friendly APIs in Java. Some of these
 guidelines are reflected in the recommendations on this site; however, the link
 may contain slightly newer information that has not yet been propagated.
+
+### Acronyms should not be capitalized in method names {#acronyms-in-method-name .numbered}
+
+For example: method name should be `runCtsTests` and not `runCTSTests`.
+
+### Names shouldn't end with Impl {#dont-end-with-impl .numbered}
+
+This exposes implementation details, avoid that.
 
 ## Classes [CL] {#classes .numbered}
 
@@ -118,7 +127,7 @@ public class IntentHelper extends Service {}
 public class IntentService extends Service {}
 ```
 
-### Do not use `CompletableFuture` or `Future` {#classes-avoid-completablefuture .numbered}
+### Do not use `CompletableFuture` or `Future` {#bad-future .numbered}
 
 `java.util.concurrent.CompletableFuture` has a large API surface that permits
 arbitrary mutation of the future's value and has error-prone defaults
@@ -174,6 +183,11 @@ public final class Log {
 }
 ```
 
+### Singleton classes should use `getInstance()` method {#singleton-class .numbered}
+
+Singleton classes must have private constructors and only be acquired through
+static `getInstance()` methods.
+
 ## Fields [F] {#fields .numbered}
 
 These rules are about public fields on classes.
@@ -188,11 +202,15 @@ to enhance the functionality of specifying or retrieving a field. In such cases,
 the fields should be named using standard variable naming conventions, ex.
 `Point.x` and `Point.y`.
 
-### Exposed fields should be marked final {#public-final-fields .numbered}
+### Exposed fields should be marked final {#mutable-bare-field .numbered}
 
 Raw fields are strongly discouraged (@see
 [Do not expose raw fields](#avoid-raw-fields)). But in the rare situation where
 a field is exposed as a public field, mark that field `final`.
+
+### Internal fields should not be exposed {#internal-fields .numbered}
+
+Do not reference internal field names in public API.
 
 ### Use public instead of protected {#public-fields .numbered}
 
@@ -202,7 +220,7 @@ a field is exposed as a public field, mark that field `final`.
 
 These are rules about public constants.
 
-### Flag constants should be non-overlapping `int` or `long` values {.numbered}
+### Flag constants should be non-overlapping `int` or `long` values {#overlapping-constants .numbered}
 
 “Flags” implies bits that can be combined into some union value. If this is not
 the case, do not call the variable/constant “flag”.
@@ -484,6 +502,11 @@ parameters (ex. `Runnable`, listeners) overrides this guideline. In cases where
 a developer could reasonably expected to write the body of a SAM class as a
 lambda, the SAM class parameter should be placed last.**
 
+### Do not remove default parameter values {#default-value-removal .numbered}
+
+If a method has shipped with a parameter with a default value, removal
+of the default value is a source incompatible change.
+
 ### The most distinctive and identifying method parameters should be first {#distinctive-params-first .numbered}
 
 If you have a method with multiple parameters, put the most relevant ones first.
@@ -543,11 +566,11 @@ Optional, e.g. `@Nullable`, arguments should be moved to setter methods. The
 Builder constructor should throw an `NullPointerException` (consider using
 `Preconditions.checkNotNull`) if any required arguments are not specified.
 
-#### Builder classes _should_ be a static inner class of their built type {#builders-static-inner .numbered}
+#### Builder class _should_ be a final static inner class of their built type {#builders-static-inner .numbered}
 
 For the sake of logical organization within a package, builder classes should
-typically be exposed as inner classes of their built types, ex. `Tone.Builder`
-rather than `ToneBuilder`.
+typically be exposed as final inner classes of their built types,
+ex. `Tone.Builder` rather than `ToneBuilder`.
 
 #### Builder setters should take `@Nullable` arguments if the builder has newBuilder constructor {#builders-nullable-setters .numbered}
 
@@ -598,6 +621,10 @@ Key k = callSomeMethod(r);
 map.put(k, v);
 ```
 
+#### Builder _should_ not have getters {#getter-on-builder .numbered}
+
+Getter should be on the built object, not the builder.
+
 #### Builder setters must have corresponding getters on the built class {#builders-symmetric-setters .numbered}
 
 ```java {.bad}
@@ -625,6 +652,12 @@ public class Tone {
   public @NonNull List<DtmfConfig> getDtmfConfigs();
 }
 ```
+
+#### Builder classes are expected to declare a build() method {#builder-must-declare-build .numbered}
+
+#### Builder method naming {#builder-method-naming .numbered}
+
+Builder methods names should use `setFoo()` / `addFoo()` / `clearFoo()` style.
 
 ### Do not expose internal locks {#avoid-synchronized .numbered}
 
@@ -770,6 +803,47 @@ functionality in cases where external access would have been just as good.
 
 If you override one, you must override the other.
 
+### Implement `toString` for data classes {#toString .numbered}
+
+Data classes are encouraged to override `toString`, to help developers debug
+their code.
+
+#### Document whether the output is for program behavior or debugging {#tostring-document-debug .numbered}
+
+Decide whether you want program behavior to rely on your implementation or not.
+For example,
+[UUID.toString()](https://developer.android.com/reference/java/util/UUID#toString\(\))
+and
+[File.toString()](https://developer.android.com/reference/java/io/File#toString\(\))
+document their specific format for programs to use. If you are exposing
+information for debugging only, like
+[Intent](https://developer.android.com/reference/android/content/Intent#toString\(\)),
+simply inherit docs from the superclass.
+
+#### Do not include extra information {#tostring-no-extra .numbered}
+
+All the information available from `toString()` should also be available through
+the public API of the object. Otherwise, you are encouraging developers to parse
+and rely on your `toString()` output, which will prevent future changes. A good
+practice is to implement `toString()` using only the object's public API.
+
+#### Discourage reliance on debug output {#defensive-format .numbered}
+
+While it's impossible to *prevent* developers from depending on debug output,
+including the `System.identityHashCode` of your object in its `toString()`
+output will make it very unlikely that two different objects will have equal
+`toString()` output.
+
+```java
+@Override
+public String toString() {
+  return getClass().getSimpleName() + "@" + Integer.toHexString(System.identityHashCode(this)) + " {mFoo=" + mFoo + "}";
+}
+```
+
+This can effectively discourage developers from writing test assertions like
+`assertThat(a.toString()).isEqualTo(b.toString())` on your objects.
+
 ### Use createFoo when returning newly created objects {#create-methods .numbered}
 
 Use create, not get, for methods that will create return values.
@@ -801,7 +875,7 @@ public void setDataSource(File file)
 public void setDataSource(InputStream stream)
 ```
 
-### Take and return raw primitives instead of boxed versions {#raw-primitives .numbered}
+### Take and return raw primitives instead of boxed versions {#auto-boxing .numbered}
 
 If you need to communicate missing or null values, consider using `-1`,
 `Integer.MAX_VALUE`, or `Integer.MIN_VALUE`.
@@ -1236,6 +1310,17 @@ definitions reduces coupling between types. An ideal conversion needs only
 public API access to the original object. This proves by example that a
 developer can write analogous conversions to their own preferred types as well.
 
+#### Throw appropriate specific exceptions {#appropriate-exception .numbered}
+
+Methods must not throw generic exceptions such as `java.lang.Exception` or
+`java.lang.Throwable`, instead an approriate specific exception has to be used
+like `java.lang.NullPointerException` to allow developers to handle exceptions
+without being overly broad.
+
+Methods that take no parameters should throw `java.lang.IllegalStateException`
+instead of `java.lang.IllegalArgumentException` or
+`java.lang.NullPointerException`.
+
 ## Listeners and Callbacks {#callbacks .numbered}
 
 These are the rules around the classes and methods used for listener/callback
@@ -1477,6 +1562,21 @@ public void schedule(Runnable runnable)
 public void schedule(int delay, Runnable runnable)
 ```
 
+### Callback class names should be singular {#callback-class-singular .numbered}
+
+Use `MyObjectCallback` instead of `MyObjectCallbacks`.
+
+### Name should end with Callback and not Observer {#observer-should-be-callback .numbered}
+
+Use `MyObjectCallback` instead of `MyObjectObserver`.
+
+### Callbacks should be abstract class instead of interface {#callback-abstract-instead-of-interface .numbered}
+
+This is to enable extension in future API levels. Interfaces can not safely add
+methods without breaking binary and source compatibility.
+
+### Callback method names should be of the format `on<Something>` {#callback-method-naming .numbered}
+
 ## Docs [D] {#docs .numbered}
 
 These are rules about the public docs (JavaDocs) for APIs.
@@ -1687,8 +1787,9 @@ consider simply using a `Bundle` instead.
 
 ### Parcelable implementations must have public `CREATOR` field {#parcelable-creator .numbered}
 
-If a class implements `Parcelable`, then its `CREATOR` field must also be public
-API.
+Parcelable inflation is exposed through CREATOR, not raw constructors. If a
+class implements `Parcelable`, then its `CREATOR` field must also public API and
+the class constructor must be private.
 
 ### Use CharSequence for UI strings {#charsequence-ui-string .numbered}
 
@@ -1723,7 +1824,7 @@ variables.
 The `android.*` package hierarchy has an implicit ordering, where lower-level
 packages cannot depend on higher-level packages.
 
-### Avoid referring to Google, other companies, and their products {#7-avoid-referring-to-google-other-companies-and-their-products .numbered}
+### Avoid referring to Google, other companies, and their products {#mentions-google .numbered}
 
 The Android platform is an open-source project and aims to be vendor neutral.
 The API should be generic and equally usable by system integrators or
@@ -1807,7 +1908,7 @@ For high-performance scenarios, use an `int` or `long` with `@IntDef`. For
 low-performance scenarios, consider a `Set<EnumType>`. For raw binary data, use
 `byte[]`.
 
-### Prefer `android.net.Uri`. {#prefer-android-uri .numbered}
+### Prefer `android.net.Uri`. {#android-uri .numbered}
 
 `android.net.Uri` is the preferred encapsulation for URIs in Android APIs.
 

@@ -286,7 +286,7 @@ status_t AList_getSize(const AList*, const size_t* outSize);
 ### Include a quality abort message {.numbered}
 
 For example, in
-[system_fonts.cpp](https://cs.android.com/android/frameworks/base/native/android/system_fonts.cpp;cl=master;l=356):
+[system_fonts.cpp](https://cs.android.com/android/frameworks/base/native/android/system_fonts.cpp;l=356):
 
 ```c++ {.good}
 bool AFont_isItalic(const AFont* font) {
