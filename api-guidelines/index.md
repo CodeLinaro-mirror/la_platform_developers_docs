@@ -12,9 +12,10 @@ general advice on rules that cannot be easily codified into that tool.
 
 ## API Lint tool {#apilint}
 
-[The API Lint tool is part of the Android source tree here](https://cs.android.com/android/platform/superproject/+/master:tools/metalava/src/main/java/com/android/tools/metalava/ApiLint.kt)
-
-API Lint runs as part of the platform build. You can run it manually with:
+[API Lint](https://cs.android.com/android/platform/superproject/+/master:tools/metalava/src/main/java/com/android/tools/metalava/ApiLint.kt)
+is integrated into the Metalava static analysis tool and runs as part of the
+platform build. You can run it manually from an [AOSP checkout](https://source.android.com/setup/build/downloading)
+with:
 
 ```bash
 # Run lint on public API
