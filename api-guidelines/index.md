@@ -2258,3 +2258,45 @@ Hard removal is a binary-breaking change and should never occur in public APIs.
 For system APIs, hard removals **must** be preceded by soft removal for the
 duration of a major release. Remove the entire implementation when hard-removing
 APIs.
+
+### Changing behavior of existing APIs <a name="evolution-behavior" class="numbered" />
+
+In some cases it can be desirable to change the implementation behavior of an
+existing API. (For example, in Android 7.0 we improved `DropBoxManager` to
+clearly communicate when developers tried posting events that were too large to
+send across Binder.)
+
+However, to ensure that existing apps aren't surprised by these behavior
+changes, we strongly recommend preserving a safe behavior for older
+applications. We've historically guarded these behavior changes based on the
+`ApplicationInfo.targetSdkVersion` of the app, but we've recently migrated to
+require using the App Compatibility Framework. Here's an example of how to
+implement a behavior change using this new framework:
+
+```java {.good}
+import android.app.compat.CompatChanges;
+import android.compat.annotation.ChangeId;
+import android.compat.annotation.EnabledAfter;
+
+public class MyClass {
+  @ChangeId
+  // This means the change will be enabled for target SDK larger than 29 (Q), meaning R and higher.
+  @EnabledAfter(targetSdkVersion=android.os.Build.VERSION_CODES.Q)
+  // Use a bug number as the value, provide extra detail in the bug.
+  // FOO_NOW_DOES_X will be the change name, and 123456789 the change id.
+  static final long FOO_NOW_DOES_X = 123456789L;
+
+  public void doFoo() {
+    if (CompatChanges.isChangeEnabled(FOO_NOW_DOES_X)) {
+      // do the new thing
+    } else {
+      // do the old thing
+    }
+  }
+}
+```
+
+Using this App Compatibility Framework design enables developers to temporarily
+disable specific behavior changes during preview and beta releases as part of
+debugging their apps, instead of forcing them to adjust to dozens of behavior
+changes simultaneously.
