@@ -13,12 +13,12 @@ than in the ideal rules laid out herein.
 The rules are a work in progress and will be added to in the future as other
 patterns emerge from future API reviews.
 
-## Compatibility {#compatibility .numbered}
+## Compatibility <a name="compatibility" class="numbered" />
 
 More information on these build requirements can be found at
 https://android.googlesource.com/platform/ndk/+/master/docs/PlatformApis.md
 
-### Headers Must be C Compatible {#headers .numbered}
+### Headers Must be C Compatible <a name="headers" class="numbered" />
 
 Even if it is not expected that C is ever used directly, C is the common
 denominator of (nearly) all FFI systems & tools. It also has a simpler stable
@@ -44,7 +44,7 @@ enum Foo : int16_t { One, Two, Three };
 Foo transformFoo(Foo param);
 ```
 
-### APIs must be tagged with the API Level {#compatibilty-methods .numbered}
+### APIs must be tagged with the API Level <a name="compatibilty-methods" class="numbered" />
 
 Wrap new methods in `#if __ANDROID_API__ >= <api_level>` & `#endif` pairs
 
@@ -60,7 +60,7 @@ binder_status_t AIBinder_getExtension(AIBinder* binder, AIBinder** outExt) __INT
 #endif
 ```
 
-### Types & enums should be documented with the API level added {#compatibilty-types-enums .numbered}
+### Types & enums should be documented with the API level added <a name="compatibilty-types-enums" class="numbered" />
 
 1. **Types & enum declaration MUST NOT be guarded by
    `#if __ANDROID_API__ >= <api_level>`**.  This makes opportunistic usage via
@@ -69,14 +69,14 @@ binder_status_t AIBinder_getExtension(AIBinder* binder, AIBinder** outExt) __INT
 2. Instead their **documentation should include what API level they were added**
    in  with a comment saying “Introduced in API `<number>`.”
 
-### Export map must be tagged with the API level {#compatibilty-export-map .numbered}
+### Export map must be tagged with the API level <a name="compatibilty-export-map" class="numbered" />
 
 1. **Libraries must have a `<name>.map.txt` with the symbol being exported**
 
 2. **Symbols must be marked with `# introduced=<api_level>`**
     - Can be either on each individual symbol or on a version block.
 
-### NDK APIs must have CTS tests {#compatibilty-cts .numbered}
+### NDK APIs must have CTS tests <a name="compatibilty-cts" class="numbered" />
 
 1. All NDK APIs are required to be **covered by at least one CTS test**.
 
@@ -86,9 +86,9 @@ binder_status_t AIBinder_getExtension(AIBinder* binder, AIBinder** outExt) __INT
        Android.mk) for the test
 
 
-## Documentation {#documentation .numbered}
+## Documentation <a name="documentation" class="numbered" />
 
-### APIs must be well documented {#compatibilty-cts .numbered}
+### APIs must be well documented <a name="compatibilty-cts" class="numbered" />
 
 1. If error return codes are being used, **the possible errors must be listed**
    as well.
@@ -102,9 +102,9 @@ binder_status_t AIBinder_getExtension(AIBinder* binder, AIBinder** outExt) __INT
 4. If ref counting is being used, **methods that acquire/release a reference**
    must be documented** as such.
 
-## ABI stability guidelines {#abi-stability .numbered}
+## ABI stability guidelines <a name="abi-stability" class="numbered" />
 
-### Prefer opaque structs {#opaque-structs .numbered}
+### Prefer opaque structs <a name="opaque-structs" class="numbered" />
 
 Opaque structs allow for size changes more naturally and are generally less
 fragile.
@@ -115,7 +115,7 @@ bottom. Defining an HTTP header as a
 `struct { const char* key; const char* value; }` would also be appropriate,
 as HTTP headers are inherently fixed.
 
-### malloc/free must come from the same build artifact {#malloc-free .numbered}
+### malloc/free must come from the same build artifact <a name="malloc-free" class="numbered" />
 
 Different build artifacts may, and often do, have different implementations
 of malloc/free.
@@ -131,7 +131,7 @@ provide a free function**.
 2. **If a library takes ownership of an allocation, it must also take the free
 function**.
 
-### Constants are forever {#constants-are-forever .numbered}
+### Constants are forever <a name="constants-are-forever" class="numbered" />
 
 If a header defines an enum or constant, that value is forever.
 
@@ -144,7 +144,7 @@ If a header defines an enum or constant, that value is forever.
 3. For configuration data, such as default timeouts, **use a getter method or an
    extern variable instead**.
 
-### Prefer fixed-size types {#fixed-size-types .numbered}
+### Prefer fixed-size types <a name="fixed-size-types" class="numbered" />
 
 Primitive types like long can have varying sizes. This can lead to issues on
 32-bit vs. 64-bit builds.
@@ -171,9 +171,9 @@ Primitive types like long can have varying sizes. This can lead to issues on
       API MUST NOT use `off_t` and MUST use `off64_t` instead.
 
 
-# API Design Guidelines {#design-guidelines .numbered}
+# API Design Guidelines <a name="design-guidelines" class="numbered" />
 
-## Naming conventions {#naming .numbered}
+## Naming conventions <a name="naming" class="numbered" />
 
 1. **Prefer `AClassName` for the type**
 
@@ -191,9 +191,9 @@ Primitive types like long can have varying sizes. This can lead to issues on
 5. **“Nested” classes should also follow a `AClassName_SubType` naming
    convention**
 
-## JNI {#jni .numbered}
+## JNI <a name="jni" class="numbered" />
 
-### JNI interop methods should exclusively be in the NDK {#jni-ndk .numbered}
+### JNI interop methods should exclusively be in the NDK <a name="jni-ndk" class="numbered" />
 
 As in, always do `AObject_fromJava(JNIEnv, jobject)` in the NDK rather
 than having a `long Object#getNativePointer()` in the SDK.
@@ -203,7 +203,7 @@ NDK rather than `new Object(long nativePtr);` in the SDK.
 
 It is **recommended to have JNI interop APIs**.
 
-### Java objects and native objects should use separate respective lifecycles {#jni-lifecycles .numbered}
+### Java objects and native objects should use separate respective lifecycles <a name="jni-lifecycles" class="numbered" />
 
 To the extent possible, the **Java objects and the native objects
 should have lifecycles native to their respective environments & independent
@@ -228,7 +228,7 @@ as such does not have a corresponding free. This is OK as the lifecycle of a
 Parcel is already scoped to the duration of a method call in general anyway,
 so a normal JNI LocalRef will have suitable lifetime for typical usage.
 
-### JNI interop APIs should be in their own header with a trailing `_jni` suffix. {#jni-lifecycles .numbered}
+### JNI interop APIs should be in their own header with a trailing `_jni` suffix. <a name="jni-lifecycles" class="numbered" />
 
 **JNI interop APIs should be in their own header with a trailing `_jni` suffix.**
 
@@ -239,7 +239,7 @@ and
 
 This helps apps to keep a clean JNI layer in their own code
 
-### Errno values should not be propagated across the JNI boundary {#jni-errno .numbered}
+### Errno values should not be propagated across the JNI boundary <a name="jni-errno" class="numbered" />
 
 Errno values, such as EINVAL, are only constant for a given arch+abi
 combination. As such, **they should not be propagated across the JNI boundary**
@@ -249,7 +249,7 @@ errno values. As in, if AFOO_ERROR_BAR is defined as being EINVAL, then it
 must only be referred to by EINVAL and not by the literal constant 22.
 
 
-## Error Handling {#error-handling .numbered}
+## Error Handling <a name="error-handling" class="numbered" />
 
 ### Methods that cannot fail {.numbered}
 
@@ -296,7 +296,7 @@ bool AFont_isItalic(const AFont* font) {
 ```
 
 
-### Error return types should be stringifiable {#error-return-types .numbered}
+### Error return types should be stringifiable <a name="error-return-types" class="numbered" />
 
 1. **Error return types should have a `to_string` method to stringify them.**
 
@@ -306,15 +306,15 @@ bool AFont_isItalic(const AFont* font) {
 
 
 
-## Callbacks {#callbacks .numbered}
+## Callbacks <a name="callbacks" class="numbered" />
 
-### Callbacks should be a bare function pointer. {#callbacks-func-pointer .numbered}
+### Callbacks should be a bare function pointer. <a name="callbacks-func-pointer" class="numbered" />
 
-### Callbacks should take a `void*` for caller-provided context. {#callbacks-void .numbered}
+### Callbacks should take a `void*` for caller-provided context. <a name="callbacks-void" class="numbered" />
 
-### Use “callback(s)” instead of “listener(s)”  {#callbacks-not-listeners .numbered}
+### Use “callback(s)” instead of “listener(s)”  <a name="callbacks-not-listeners" class="numbered" />
 
-### For single callback APIs, use `setCallback` terminology {#callbacks-setcallback .numbered}
+### For single callback APIs, use `setCallback` terminology <a name="callbacks-setcallback" class="numbered" />
 
 **If the API only allows for a single callback to be set, use
 “setCallback” terminology**
@@ -324,7 +324,7 @@ as well as passed to the callback on invoke.
 
 **To clear the callback, allow `setCallback` to take `NULL` to clear.**
 
-### For multiple callback APIs, use `register`/`unregister` terminology {#callbacks-register-unregister .numbered}
+### For multiple callback APIs, use `register`/`unregister` terminology <a name="callbacks-register-unregister" class="numbered" />
 
 **If the API allows for multiple callbacks to be set, use register/unregister
 terminology**
@@ -336,9 +336,9 @@ unregisterCallback.
 the unique key**. As in, it must support registering the same function pointer
 with different void* userData.
 
-## Nullability {#nullability .numbered}
+## Nullability <a name="nullability" class="numbered" />
 
-### Document and use `_Nonnull` or `_Nullable` {#nullable .numbered}
+### Document and use `_Nonnull` or `_Nullable` <a name="nullable" class="numbered" />
 
 Document parameters & return values with `_Nonnull` or `_Nullable` as
 appropriate.
@@ -346,9 +346,9 @@ appropriate.
 These are defined in clang, see
 https://clang.llvm.org/docs/AttributeReference.html#nullability-attributes
 
-## Use `Const` {#const .numbered}
+## Use `Const` <a name="const" class="numbered" />
 
-### Use `const` when appropriate {#use-const .numbered}
+### Use `const` when appropriate <a name="use-const" class="numbered" />
 
 For example if a method is a simple getter for an opaque type, the struct
 pointer argument should be marked `const`.
@@ -363,17 +363,17 @@ size_t AList_getSize(const AList*);
 size_t AList_getSize(AList*);
 ```
 
-## AFoo_create vs. AFoo_new {#create-vs-new .numbered}
+## AFoo_create vs. AFoo_new <a name="create-vs-new" class="numbered" />
 
-### Prefer `_create` over `_new` {#prefer-new .numbered}
+### Prefer `_create` over `_new` <a name="prefer-new" class="numbered" />
 
 Prefer `_create` over `_new` as it works better with `_createFrom`
 specializations
 
-### For destruction use `_destroy` {#destroy .numbered}
+### For destruction use `_destroy` <a name="destroy" class="numbered" />
 
-## Reference counting {#ref-counting .numbered}
+## Reference counting <a name="ref-counting" class="numbered" />
 
-### Prefer `_acquire`/`_release` over `_inc`/`_dec` for ref count naming {#ref-count-naming .numbered}
+### Prefer `_acquire`/`_release` over `_inc`/`_dec` for ref count naming <a name="ref-count-naming" class="numbered" />
 
 
