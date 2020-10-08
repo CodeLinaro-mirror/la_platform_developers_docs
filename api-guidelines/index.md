@@ -1,12 +1,15 @@
 # Android API Guidelines
 
 This document is intended to be a general guide for developers to use to adhere
-to the general principles that the API Council enforces in API reviews. Besides
-understanding and following these guidelines when writing APIs, developers
-should also run the API Lint tool, which encodes many of these rules in checks
-that it runs against APIs and flags errors that it sees. Think of this as the
-guide to the rules that are obeyed by that Lint Tool, plus guidelines and
-general advice on rules that cannot be easily codified into that tool.
+to the general principles that the API Council enforces in API reviews.
+
+In addition to understanding and following these guidelines when writing APIs,
+developers should run the API Lint tool, which encodes many of these rules in
+checks that it runs against APIs.
+
+Think of this as the guide to the rules that are obeyed by that Lint tool, plus
+guidelines and general advice on rules that cannot be easily codified into that
+tool.
 
 [TOC]
 
