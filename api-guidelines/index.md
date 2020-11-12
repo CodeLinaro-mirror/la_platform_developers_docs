@@ -1836,24 +1836,31 @@ fine.
 
 ### Avoid using Enums <a name="avoid-enum"></a>
 
-Enums are expensive, both in code and memory footprint.
+[IntDef](https://developer.android.com/reference/kotlin/androidx/annotation/IntDef)s
+must be used over `enum`s in all platform APIs, and should be strongly
+considered in unbundled, library APIs. Only use enums when you are certain new
+values will not be added.
 
-```java {.bad}
-public enum State {
-  CONNECTING, CONNECTED, DISCONNECTED
-}
-```
+Benefits of IntDef
 
-```java {.good}
-public static final int STATE_CONNECTING = 1;
-public static final int STATE_CONNECTED = 2;
-public static final int STATE_DISCONNECTED = 3;
-```
+*   Enables adding values over time
+    *   Kotlin `when` statements can
+        [fail at runtime](https://youtrack.jetbrains.com/issue/KT-30473) if they
+        become no-longer-exhaustive due to an added enum value in platform.
+*   No class/objects used at runtime, only primitive
+    *   While R8 / Minfication can avoid this cost for unbundled library APIs,
+        this optimization cannot affect platform API classes.
 
-Note that using the @IntDef annotation, which is supported by Android Studio and
-Gradle 1.3+, will give your code build-time type safety (when lint errors are
-enabled), while retaining the size and performance benefits of using int
-variables.
+Benefits of Enum
+
+*   Idiomatic language feature of Java, Kotlin
+*   Enables exhaustive switch, `when` statement usage
+    *   Note - values must not change over time, see above
+*   Clearly scoped, and discoverable naming
+*   Enables compile time verification
+    *   e.g. a `when` statement in kotlin that returns a value
+*   Is a functioning class that can implement interfaces, have static helpers,
+    expose member/extension methods, fields.
 
 ### Follow Android package layering hierarchy <a name="package-layering"></a>
 
