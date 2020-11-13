@@ -39,12 +39,12 @@ than in the ideal rules laid out herein.
 The rules are a work in progress and will be added to in the future as other
 patterns emerge from future API reviews.
 
-## Coding style [S] <a name="style" class="numbered" />
+## Coding style [S] <a name="style"></a>
 
 This category pertains to the general coding style that developers should use,
 especially in the public API.
 
-### Follow standard Java coding conventions, except where noted <a name="style-conventions" class="numbered" />
+### Follow standard Java coding conventions, except where noted <a name="style-conventions"></a>
 
 There are Android coding conventions posted for external contributors here:
 
@@ -58,19 +58,19 @@ best practices related to writing Kotlin-friendly APIs in Java. Some of these
 guidelines are reflected in the recommendations on this site; however, the link
 may contain slightly newer information that has not yet been propagated.
 
-### Acronyms should not be capitalized in method names <a name="acronyms-in-method-name" class="numbered" />
+### Acronyms should not be capitalized in method names <a name="acronyms-in-method-name"></a>
 
 For example: method name should be `runCtsTests` and not `runCTSTests`.
 
-### Names shouldn't end with Impl <a name="dont-end-with-impl" class="numbered" />
+### Names shouldn't end with Impl <a name="dont-end-with-impl"></a>
 
 This exposes implementation details, avoid that.
 
-## Classes [CL] <a name="classes" class="numbered" />
+## Classes [CL] <a name="classes"></a>
 
 These are rules about classes, interfaces, and inheritance.
 
-### Inherit new public classes from the appropriate base class <a name="classes-inheritance" class="numbered" />
+### Inherit new public classes from the appropriate base class <a name="classes-inheritance"></a>
 
 Inheritance exposes API in your subclass which may not be appropriate. For
 example, a new public subclass of FrameLayout will look like a FrameLayout (plus
@@ -78,13 +78,13 @@ the new functionality/API). If that inherited API is not appropriate for your
 use case, inherit from something further up the tree (for example, ViewGroup or
 even View, instead of FrameLayout).
 
-### Use the base collections classes <a name="classes-collections" class="numbered" />
+### Use the base collections classes <a name="classes-collections"></a>
 
 Whether taking a collection as an argument or returning it as a value, always
 prefer the base class over the specific implementation (e.g. return `List<Foo>`
 rather than `ArrayList<Foo>`).
 
-### Abstract classes versus interfaces <a name="classes-interfaces" class="numbered" />
+### Abstract classes versus interfaces <a name="classes-interfaces"></a>
 
 Java 8 adds support for default interface methods, which allows API designers to
 add methods to interfaces while maintaining binary compatibility.
@@ -117,7 +117,7 @@ public interface AnimationEndCallback {
 @see
 [Use Listener for single-method interfaces only, Callback otherwise](#1-use-listener-for-single-method-interfaces-callback-otherwise)
 
-### Class names should reflect what they extend <a name="classes-subclass-naming" class="numbered" />
+### Class names should reflect what they extend <a name="classes-subclass-naming"></a>
 
 For example, classes which extend “Service” should be named “FooService” for
 clarity.
@@ -130,7 +130,7 @@ public class IntentHelper extends Service {}
 public class IntentService extends Service {}
 ```
 
-### Do not use `CompletableFuture` or `Future` <a name="bad-future" class="numbered" />
+### Do not use `CompletableFuture` or `Future` <a name="bad-future"></a>
 
 `java.util.concurrent.CompletableFuture` has a large API surface that permits
 arbitrary mutation of the future's value and has error-prone defaults
@@ -164,14 +164,14 @@ If you are **targeting Kotlin**, prefer `suspend` functions.
 suspend fun asyncLoadFoo(): Foo
 ```
 
-### Do not use Optional <a name="classes-avoid-optional" class="numbered" />
+### Do not use Optional <a name="classes-avoid-optional"></a>
 
 While `Optional` can have advantages in some API surfaces it is inconsistent
 with the existing Android API surface area. `@Nullable` and `@NonNull` provide
 tooling assistance for `null` safety and Kotlin enforces nullability contracts
 at the compiler level, making `Optional` unnecessary API cruft.
 
-### Use private constructors for non-instantiable classes <a name="classes-non-instantiable" class="numbered" />
+### Use private constructors for non-instantiable classes <a name="classes-non-instantiable"></a>
 
 Classes that can only be created by `Builder`s, classes containing only
 constants or static methods, or otherwise non-instantiable classes should
@@ -186,16 +186,16 @@ public final class Log {
 }
 ```
 
-### Singleton classes should use `getInstance()` method <a name="singleton-class" class="numbered" />
+### Singleton classes should use `getInstance()` method <a name="singleton-class"></a>
 
 Singleton classes must have private constructors and only be acquired through
 static `getInstance()` methods.
 
-## Fields [F] <a name="fields" class="numbered" />
+## Fields [F] <a name="fields"></a>
 
 These rules are about public fields on classes.
 
-### Do not expose raw fields <a name="avoid-raw-fields" class="numbered" />
+### Do not expose raw fields <a name="avoid-raw-fields"></a>
 
 In general, non-final fields should be private and accessible only via public
 getters and setters.
@@ -205,25 +205,25 @@ to enhance the functionality of specifying or retrieving a field. In such cases,
 the fields should be named using standard variable naming conventions, ex.
 `Point.x` and `Point.y`.
 
-### Exposed fields should be marked final <a name="mutable-bare-field" class="numbered" />
+### Exposed fields should be marked final <a name="mutable-bare-field"></a>
 
 Raw fields are strongly discouraged (@see
 [Do not expose raw fields](#avoid-raw-fields)). But in the rare situation where
 a field is exposed as a public field, mark that field `final`.
 
-### Internal fields should not be exposed <a name="internal-fields" class="numbered" />
+### Internal fields should not be exposed <a name="internal-fields"></a>
 
 Do not reference internal field names in public API.
 
-### Use public instead of protected <a name="public-fields" class="numbered" />
+### Use public instead of protected <a name="public-fields"></a>
 
 @see [Use public instead of protected](#avoid-protected)
 
-## Constants [C] <a name="constants" class="numbered" />
+## Constants [C] <a name="constants"></a>
 
 These are rules about public constants.
 
-### Flag constants should be non-overlapping `int` or `long` values <a name="overlapping-constants" class="numbered" />
+### Flag constants should be non-overlapping `int` or `long` values <a name="overlapping-constants"></a>
 
 “Flags” implies bits that can be combined into some union value. If this is not
 the case, do not call the variable/constant “flag”.
@@ -238,7 +238,7 @@ public static final int FLAG_PRIVATE = 1 << 2;
 public static final int FLAG_PRESENTATION = 1 << 3;
 ```
 
-### static final constants should use all-cap, underscore-separated naming convention <a name="constant-naming" class="numbered" />
+### static final constants should use all-cap, underscore-separated naming convention <a name="constant-naming"></a>
 
 All words in the constant should be capitalized and multiple words should be
 separated by _. For example:
@@ -251,7 +251,7 @@ public static final int fooThing = 5
 public static final int FOO_THING = 5
 ```
 
-### Use standard prefixes for constants <a name="3-use-standard-prefixes-for-constants" class="numbered" />
+### Use standard prefixes for constants <a name="3-use-standard-prefixes-for-constants"></a>
 
 Many of the constants used in Android are for standard things, such as flags,
 keys, and actions. These constants should have standard prefixes to make them
@@ -260,7 +260,7 @@ more identifiable as these things.
 For example, intent extras should start with EXTRA_. Intent actions should start
 with ACTION_. Constants used with Context.bindService() should start with BIND_.
 
-### Naming and scoping of key constants <a name="4-naming-and-scoping-of-key-constants" class="numbered" />
+### Naming and scoping of key constants <a name="4-naming-and-scoping-of-key-constants"></a>
 
 String constants values should be consistent with the constant name itself, and
 should generally be scoped to the package or domain. For example:
@@ -291,11 +291,11 @@ public static final String EXTRA_BAZ = “android.foo.bar.extra.BAZ”
 }
 ```
 
-### Use public instead of protected <a name="public-constants" class="numbered" />
+### Use public instead of protected <a name="public-constants"></a>
 
 @see [Use public instead of protected](#avoid-protected)
 
-### Use consistent prefixes <a name="use-consistent-prefixes" class="numbered" />
+### Use consistent prefixes <a name="use-consistent-prefixes"></a>
 
 Related constants should all start with the same prefix. For example, for a set
 of constants to use with flag values:
@@ -319,7 +319,7 @@ public static final int FLAG_SOME_THIRD_VALUE = 0x100;
 @see
 [Use standard prefixes for constants](#3-use-standard-prefixes-for-constants)
 
-### Use consistent resource names <a name="resource-names" class="numbered" />
+### Use consistent resource names <a name="resource-names"></a>
 
 Public identifiers, attributes, and values *must* be named using the camelCase
 naming convention, e.g. `@id/accessibilityActionPageUp` or
@@ -343,7 +343,7 @@ must be exposed, however, then public layouts and drawables *must* be named
 using the under_score naming convention, e.g. `layout/simple_list_item_1.xml` or
 `drawable/title_bar_tall.xml`.
 
-### When min/max constants could change, make them dynamic <a name="min-max-constants" class="numbered" />
+### When min/max constants could change, make them dynamic <a name="min-max-constants"></a>
 
 If a `MIN_FOO` or `MAX_FOO` constant could change in the future, consider making
 them dynamic methods instead.
@@ -356,7 +356,7 @@ CameraManager.MAX_CAMERAS
 CameraManager.getMaxCameras()
 ```
 
-### Consider forward-compatibility for callbacks <a name="callbacks-compatibility" class="numbered" />
+### Consider forward-compatibility for callbacks <a name="callbacks-compatibility"></a>
 
 Constants defined in future API versions are not known to apps that target older
 APIs. For this reason, constants delivered to apps should take into
@@ -417,20 +417,20 @@ when they wrote their app are exhaustive. If you’re unwilling to set this
 expectation, reconsider whether a catch-all constant is a good idea for your
 API.
 
-### Integer or String constant? <a name="integer-or-string-constant" class="numbered" />
+### Integer or String constant? <a name="integer-or-string-constant"></a>
 
 Use integer constants if the namespace for values is not extensible outside of
 your package. Use string constants if the namespace is shared or can be extended
 by code outside of your package.
 
-## Methods [M] <a name="methods" class="numbered" />
+## Methods [M] <a name="methods"></a>
 
 These are rules about various specifics in methods, around parameters, method
 names, return types, and access specifiers.
 
-### Time <a name="time" class="numbered" />
+### Time <a name="time"></a>
 
-#### Methods expressing durations should be named duration, and use long type <a name="long-durations" class="numbered" />
+#### Methods expressing durations should be named duration, and use long type <a name="long-durations"></a>
 
 If a time value expresses the duration of time involved, name the parameter
 “duration”, not “time”. Durations in the platform use milliseconds as long (not
@@ -448,7 +448,7 @@ Exceptions: “timeout” is appropriate when the duration specifically applies 
 timeout value. And “time” is appropriate when it is referring to a specific
 point in time, not a duration.
 
-#### Methods expressing units of time should prefer non-abbreviated shorthand for unit names <a name="unit-names" class="numbered" />
+#### Methods expressing units of time should prefer non-abbreviated shorthand for unit names <a name="unit-names"></a>
 
 ```java {.bad}
 public void setIntervalNs(long intervalNs);
@@ -462,7 +462,7 @@ public void setIntervalNanos(long intervalNanos);
 public void setTimeoutMicros(long timeoutMicros);
 ```
 
-### Units of measurement <a name="measurement" class="numbered" />
+### Units of measurement <a name="measurement"></a>
 
 For all methods expressing a unit of measurement _other_ than time, prefer
 CamelCased
@@ -474,7 +474,7 @@ public  long[] getFrequenciesKhz();
 public  float getStreamVolumeDb();
 ```
 
-### Put optional parameters at end in overloads <a name="optional-params-last" class="numbered" />
+### Put optional parameters at end in overloads <a name="optional-params-last"></a>
 
 If you have overloads of a method with optional parameters, keep those
 parameters at the end and keep consistent ordering with the other parameters:
@@ -505,12 +505,12 @@ parameters (ex. `Runnable`, listeners) overrides this guideline. In cases where
 a developer could reasonably expected to write the body of a SAM class as a
 lambda, the SAM class parameter should be placed last.**
 
-### Do not remove default parameter values <a name="default-value-removal" class="numbered" />
+### Do not remove default parameter values <a name="default-value-removal"></a>
 
 If a method has shipped with a parameter with a default value, removal
 of the default value is a source incompatible change.
 
-### The most distinctive and identifying method parameters should be first <a name="distinctive-params-first" class="numbered" />
+### The most distinctive and identifying method parameters should be first <a name="distinctive-params-first"></a>
 
 If you have a method with multiple parameters, put the most relevant ones first.
 Parameters that specify flags and other options are less important than those
@@ -535,9 +535,9 @@ public void setFlags(int flags, int mask);
 
 @see [Put optional parameters at end in overloads](#optional-params-last)
 
-### Builders <a name="builders" class="numbered" />
+### Builders <a name="builders"></a>
 
-#### Builder classes _must_ return the builder <a name="builders-return-builder" class="numbered" />
+#### Builder classes _must_ return the builder <a name="builders-return-builder"></a>
 
 Builder classes must enable method chaining by returning the Builder object
 (e.g. `this`) from every method. Additional built objects should be passed as
@@ -563,25 +563,25 @@ public class Tone {
 }
 ```
 
-#### All arguments to builder constructors _must_ be required (e.g. `@NonNull`) <a name="builders-nonnull-constructors" class="numbered" />
+#### All arguments to builder constructors _must_ be required (e.g. `@NonNull`) <a name="builders-nonnull-constructors"></a>
 
 Optional, e.g. `@Nullable`, arguments should be moved to setter methods. The
 Builder constructor should throw an `NullPointerException` (consider using
 `Preconditions.checkNotNull`) if any required arguments are not specified.
 
-#### Builder class _should_ be a final static inner class of their built type <a name="builders-static-inner" class="numbered" />
+#### Builder class _should_ be a final static inner class of their built type <a name="builders-static-inner"></a>
 
 For the sake of logical organization within a package, builder classes should
 typically be exposed as final inner classes of their built types,
 ex. `Tone.Builder` rather than `ToneBuilder`.
 
-#### Builder setters should take `@Nullable` arguments if the builder has newBuilder constructor <a name="builders-nullable-setters" class="numbered" />
+#### Builder setters should take `@Nullable` arguments if the builder has newBuilder constructor <a name="builders-nullable-setters"></a>
 
 Resetting is essential if there is newBuilder functionality where you can only
 re-build an instance based on an existing one. If newBuilder does not exist then
 you can have either @Nullable or @NonNullable arguments.
 
-#### Builder setters may be provided for mutable properties where setters are available on the build class <a name="builders-mutable-setters" class="numbered" />
+#### Builder setters may be provided for mutable properties where setters are available on the build class <a name="builders-mutable-setters"></a>
 
 If your class has mutable properties and needs a `Builder` class, first ask
 yourself whether your class should _actually_ have mutable properties.
@@ -624,11 +624,11 @@ Key k = callSomeMethod(r);
 map.put(k, v);
 ```
 
-#### Builder _should_ not have getters <a name="getter-on-builder" class="numbered" />
+#### Builder _should_ not have getters <a name="getter-on-builder"></a>
 
 Getter should be on the built object, not the builder.
 
-#### Builder setters must have corresponding getters on the built class <a name="builders-symmetric-setters" class="numbered" />
+#### Builder setters must have corresponding getters on the built class <a name="builders-symmetric-setters"></a>
 
 ```java {.bad}
 public class Tone {
@@ -656,13 +656,13 @@ public class Tone {
 }
 ```
 
-#### Builder classes are expected to declare a build() method <a name="builder-must-declare-build" class="numbered" />
+#### Builder classes are expected to declare a build() method <a name="builder-must-declare-build"></a>
 
-#### Builder method naming <a name="builder-method-naming" class="numbered" />
+#### Builder method naming <a name="builder-method-naming"></a>
 
 Builder methods names should use `setFoo()` / `addFoo()` / `clearFoo()` style.
 
-### Do not expose internal locks <a name="avoid-synchronized" class="numbered" />
+### Do not expose internal locks <a name="avoid-synchronized"></a>
 
 Methods in the public API should not use the `synchronized` keyword. This
 keyword causes your object/class to be used as the lock, and since it’s exposed
@@ -671,7 +671,7 @@ class starts using it for locking purposes.
 
 Instead, perform any required locking against an internal, private object.
 
-### Use `is` prefix for boolean accessor methods <a name="boolean-methods" class="numbered" />
+### Use `is` prefix for boolean accessor methods <a name="boolean-methods"></a>
 
 This is the standard naming convention for boolean methods and variables in
 Java.
@@ -725,7 +725,7 @@ boolean isWiFiRoamingSettingEnabled()
 Generally, method names should be written as questions that are answered by the
 return value.
 
-#### Kotlin property methods <a name="boolean-methods-kotlin" class="numbered" />
+#### Kotlin property methods <a name="boolean-methods-kotlin"></a>
 
 For a class property `var foo: Foo` Kotlin will autogenerate `get`/`set` methods
 using a simple rule: prepend `get` and uppercase the first character for the
@@ -758,7 +758,7 @@ var canRecord: Boolean
 var shouldFitWidth: Boolean
 ```
 
-### Bitmask accessors <a name="bitmask-accessors" class="numbered" />
+### Bitmask accessors <a name="bitmask-accessors"></a>
 
 See [Use `@IntDef` for bitmask flags](#annotations-intdef-bitmask) for API
 guidelines regarding defining bitmask flags.
@@ -829,22 +829,22 @@ One getter should be provided to obtain the full bitmask.
 public int getScrollIndicators();
 ```
 
-### Use public instead of protected <a name="avoid-protected" class="numbered" />
+### Use public instead of protected <a name="avoid-protected"></a>
 
 Always prefer public to protected in public API. Protected access ends up being
 painful in the long run, because implementers have to override to implement the
 functionality in cases where external access would have been just as good.
 
-### Implement neither or both of equals() and hashCode() <a name="equals-and-hashcode" class="numbered" />
+### Implement neither or both of equals() and hashCode() <a name="equals-and-hashcode"></a>
 
 If you override one, you must override the other.
 
-### Implement `toString` for data classes <a name="toString" class="numbered" />
+### Implement `toString` for data classes <a name="toString"></a>
 
 Data classes are encouraged to override `toString`, to help developers debug
 their code.
 
-#### Document whether the output is for program behavior or debugging <a name="tostring-document-debug" class="numbered" />
+#### Document whether the output is for program behavior or debugging <a name="tostring-document-debug"></a>
 
 Decide whether you want program behavior to rely on your implementation or not.
 For example,
@@ -856,14 +856,14 @@ information for debugging only, like
 [Intent](https://developer.android.com/reference/android/content/Intent#toString\(\)),
 simply inherit docs from the superclass.
 
-#### Do not include extra information <a name="tostring-no-extra" class="numbered" />
+#### Do not include extra information <a name="tostring-no-extra"></a>
 
 All the information available from `toString()` should also be available through
 the public API of the object. Otherwise, you are encouraging developers to parse
 and rely on your `toString()` output, which will prevent future changes. A good
 practice is to implement `toString()` using only the object's public API.
 
-#### Discourage reliance on debug output <a name="defensive-format" class="numbered" />
+#### Discourage reliance on debug output <a name="defensive-format"></a>
 
 While it's impossible to *prevent* developers from depending on debug output,
 including the `System.identityHashCode` of your object in its `toString()`
@@ -880,7 +880,7 @@ public String toString() {
 This can effectively discourage developers from writing test assertions like
 `assertThat(a.toString()).isEqualTo(b.toString())` on your objects.
 
-### Use createFoo when returning newly created objects <a name="create-methods" class="numbered" />
+### Use createFoo when returning newly created objects <a name="create-methods"></a>
 
 Use create, not get, for methods that will create return values.
 
@@ -899,7 +899,7 @@ public FooThing createFooThing() {
 }
 ```
 
-### Methods accepting File objects should also accept streams <a name="files-and-streams" class="numbered" />
+### Methods accepting File objects should also accept streams <a name="files-and-streams"></a>
 
 Data storage locations on Android are not always files on disk. For example,
 content passed across user boundaries is represented as content:// Uris. To
@@ -911,7 +911,7 @@ public void setDataSource(File file)
 public void setDataSource(InputStream stream)
 ```
 
-### Take and return raw primitives instead of boxed versions <a name="auto-boxing" class="numbered" />
+### Take and return raw primitives instead of boxed versions <a name="auto-boxing"></a>
 
 If you need to communicate missing or null values, consider using `-1`,
 `Integer.MAX_VALUE`, or `Integer.MIN_VALUE`.
@@ -932,7 +932,7 @@ comes from casting between primitive and object types. Avoiding these behaviors
 saves on memory and on temporary allocations that can lead to expensive and more
 frequent garbage collections.
 
-### Use annotations to clarify valid parameter and return values <a name="annotations" class="numbered" />
+### Use annotations to clarify valid parameter and return values <a name="annotations"></a>
 
 Developer annotations were added to help clarify allowable values in various
 situations. This makes it easier for tools to help developers when they supply
@@ -1065,7 +1065,7 @@ values: `ACTIVITY_INTENT_ACTION`, `BROADCAST_INTENT_ACTION`, `SERVICE_ACTION`,
 public static final String ACTION_CALL = "android.intent.action.CALL";
 ```
 
-### Annotate all non-primitive arguments and return types with nullability <a name="nullability" class="numbered" />
+### Annotate all non-primitive arguments and return types with nullability <a name="nullability"></a>
 
 Android APIs that do not have default nullability states interact poorly with
 Kotlin and static analysis tooling, unless explicitly annotated with `@NonNull`
@@ -1080,7 +1080,7 @@ parameters via
 [`Objects.requireNonNull()`](https://developer.android.com/reference/java/util/Objects.html#requireNonNull\(T,%20java.lang.String\))
 and throw a `NullPointerException` when the parameters are null.
 
-### Prefer non-Nullable (e.g. `@NonNull`) arguments where possible <a name="prefer-nonnull-arguments" class="numbered" />
+### Prefer non-Nullable (e.g. `@NonNull`) arguments where possible <a name="prefer-nonnull-arguments"></a>
 
 When methods are overloaded, prefer that all arguments are non-`null`.
 
@@ -1108,7 +1108,7 @@ public void setTitleItem(@NonNull IconCompat icon, @ImageMode mode, boolean isLo
 public void clearTitleItem()
 ```
 
-### Prefer non-Nullable (e.g. `@NonNull`) return types where possible <a name="prefer-nonnull-return" class="numbered" />
+### Prefer non-Nullable (e.g. `@NonNull`) return types where possible <a name="prefer-nonnull-return"></a>
 
 For container types -- Bundles, Collections, etc. -- return an empty (and
 immutable, where applicable) container. For objects,
@@ -1122,7 +1122,7 @@ NOTE that `Intent.getExtras()` returns a `@Nullable` Bundle and specifies a case
 where it returns null, but this was a mistake that should be avoided in future
 APIs.
 
-### Nullability annotations for get/set pairs must agree <a name="symmetric-nullability" class="numbered" />
+### Nullability annotations for get/set pairs must agree <a name="symmetric-nullability"></a>
 
 Get/set method pairs for a single logical property should always agree in their
 nullability annotations. Failing to follow this guideline will defeat Kotlin's
@@ -1135,7 +1135,7 @@ public Bundle getExtras() { ... }
 public void setExtras(@NonNull Bundle bundle) { ... }
 ```
 
-### Return value in failure / error conditions <a name="return-error" class="numbered" />
+### Return value in failure / error conditions <a name="return-error"></a>
 
 All APIs should permit applications to react to errors. Returning `false`, `-1`,
 `null`, or other catch-all values of "something went wrong" do not tell a
@@ -1171,7 +1171,7 @@ Status codes should be defined on the containing class as `public static final`
 fields, prefixed with `ERROR_`, and enumerated in an `@hide` `@IntDef`
 annotation.
 
-### Method names should always begin with the verb, not the subject <a name="method-name-verb" class="numbered" />
+### Method names should always begin with the verb, not the subject <a name="method-name-verb"></a>
 
 The name of the method should always begin with the verb (e.g. `get`, `create`,
 `reload`, etc.), not the object you’re acting on.
@@ -1188,7 +1188,7 @@ public void reloadTable() {
 }
 ```
 
-### Prefer `Collection<T>` types over arrays as return or parameter type <a name="methods-prefer-collection-over-array" class="numbered" />
+### Prefer `Collection<T>` types over arrays as return or parameter type <a name="methods-prefer-collection-over-array"></a>
 
 Generically-typed collection interfaces provide several advantages over arrays,
 including stronger API guarantees around uniqueness and ordering, support for
@@ -1206,7 +1206,7 @@ Kotlin arrays are invariant and the Kotlin language provides ample utility APIs
 around arrays, so arrays are on-par with `List` and `Collection` for Kotlin APIs
 intended to be accessed from Kotlin.
 
-### Prefer `@NonNull` collections <a name="methods-prefer-non-null-collections" class="numbered" />
+### Prefer `@NonNull` collections <a name="methods-prefer-non-null-collections"></a>
 
 Always prefer `@NonNull` for collection objects. When returning an empty
 collection, use the appropriate `Collections.empty` method to return a low-cost,
@@ -1215,7 +1215,7 @@ correctly-typed, and immutable collection object.
 Where type annotations are supported, always prefer `@NonNull` for collection
 elements.
 
-### Collection mutability <a name="methods-collections-mutability" class="numbered" />
+### Collection mutability <a name="methods-collections-mutability"></a>
 
 Kotlin APIs should prefer immutable (e.g. not `Mutable`) return types for
 collections by default *unless* the API contract specifically requires a mutable
@@ -1246,7 +1246,7 @@ public Set<PermissionInfo> getGrantedPermissions() {
 }
 ```
 
-### Use of `vararg` parameter type <a name="methods-vararg" class="numbered" />
+### Use of `vararg` parameter type <a name="methods-vararg"></a>
 
 Both Kotlin and Java APIs are encouraged to use `vararg` in cases where the
 developer would be likely to create an array at the call site for the sole
@@ -1284,7 +1284,7 @@ Note that creating a defensive copy does not provide any protection against
 concurrent modification between the initial method call and the creation of the
 copy, not does it protect aginst mutation of the objects contained in the array.
 
-### Provide correct semantics with collection type parameters / returned types <a name="type-semantics" class="numbered" />
+### Provide correct semantics with collection type parameters / returned types <a name="type-semantics"></a>
 
 `List<Foo>` is default option, but consider other types to provide additional
 meaning:
@@ -1299,7 +1299,7 @@ Note: Don’t forget that Java Collections are mutable by default, so consider
 defensive copying for your return and parameter types. Another option for the
 return type is `Collection.unmodifiable*`.
 
-### Kotlin conversion functions <a name="kotlin-conversion-functions" class="numbered" />
+### Kotlin conversion functions <a name="kotlin-conversion-functions"></a>
 
 Kotlin frequently uses `.toFoo()` and `.asFoo()` to obtain an object of a
 different type from an existing object where `Foo` is the name of the
@@ -1346,7 +1346,7 @@ definitions reduces coupling between types. An ideal conversion needs only
 public API access to the original object. This proves by example that a
 developer can write analogous conversions to their own preferred types as well.
 
-#### Throw appropriate specific exceptions <a name="appropriate-exception" class="numbered" />
+#### Throw appropriate specific exceptions <a name="appropriate-exception"></a>
 
 Methods must not throw generic exceptions such as `java.lang.Exception` or
 `java.lang.Throwable`, instead an approriate specific exception has to be used
@@ -1357,12 +1357,12 @@ Methods that take no parameters should throw `java.lang.IllegalStateException`
 instead of `java.lang.IllegalArgumentException` or
 `java.lang.NullPointerException`.
 
-## Listeners and Callbacks <a name="callbacks" class="numbered" />
+## Listeners and Callbacks <a name="callbacks"></a>
 
 These are the rules around the classes and methods used for listener/callback
 mechanisms.
 
-### Use Listener for single-method interfaces, Callback otherwise <a name="callbacks-listener" class="numbered" />
+### Use Listener for single-method interfaces, Callback otherwise <a name="callbacks-listener"></a>
 
 Use `Listener` when there is a single callback method and there will never be
 any others. It should be an interface whose name is the same as the callback
@@ -1491,7 +1491,7 @@ public void setFooCallback(
 public void clearFooCallback()
 ```
 
-### Symmetry in Registration <a name="callbacks-symmetry" class="numbered" />
+### Symmetry in Registration <a name="callbacks-symmetry"></a>
 
 If there is a way to add or register something, there should also be a way to
 remove/unregister it. The method
@@ -1506,7 +1506,7 @@ should have a matching
 unregisterThing(Thing)
 ```
 
-### Register/unregister callback, add/remove listener <a name="callbacks-accessors" class="numbered" />
+### Register/unregister callback, add/remove listener <a name="callbacks-accessors"></a>
 
 Callback objects should be added via a register method and removed via an
 unregister method. Listener objects should be added via an add method and
@@ -1546,7 +1546,7 @@ about for component developers. For example,
     without knowledge of `B`’s type, and `B` having been built to allow such
     modifications of its wrapped listener.
 
-### Use language consistent with behavior <a name="callbacks-naming" class="numbered" />
+### Use language consistent with behavior <a name="callbacks-naming"></a>
 
 Callback methods regarding actions should be named consistent to whether the
 action has been performed yet.
@@ -1563,7 +1563,7 @@ However, if the method is responsible for performing the click action:
 public boolean onClick()
 ```
 
-### Prefer functional interfaces over creating new single abstract method (SAM) types <a name="callbacks-sam" class="numbered" />
+### Prefer functional interfaces over creating new single abstract method (SAM) types <a name="callbacks-sam"></a>
 
 API level 24 added the `java.util.function.*`
 ([reference docs](https://developer.android.com/reference/java/util/function/package-summary.html))
@@ -1598,26 +1598,26 @@ public void schedule(Runnable runnable)
 public void schedule(int delay, Runnable runnable)
 ```
 
-### Callback class names should be singular <a name="callback-class-singular" class="numbered" />
+### Callback class names should be singular <a name="callback-class-singular"></a>
 
 Use `MyObjectCallback` instead of `MyObjectCallbacks`.
 
-### Name should end with Callback and not Observer <a name="observer-should-be-callback" class="numbered" />
+### Name should end with Callback and not Observer <a name="observer-should-be-callback"></a>
 
 Use `MyObjectCallback` instead of `MyObjectObserver`.
 
-### Callbacks should be abstract class instead of interface <a name="callback-abstract-instead-of-interface" class="numbered" />
+### Callbacks should be abstract class instead of interface <a name="callback-abstract-instead-of-interface"></a>
 
 This is to enable extension in future API levels. Interfaces can not safely add
 methods without breaking binary and source compatibility.
 
-### Callback method names should be of the format `on<Something>` <a name="callback-method-naming" class="numbered" />
+### Callback method names should be of the format `on<Something>` <a name="callback-method-naming"></a>
 
-## Docs [D] <a name="docs" class="numbered" />
+## Docs [D] <a name="docs"></a>
 
 These are rules about the public docs (JavaDocs) for APIs.
 
-### All public APIs must be documented <a name="docs-obviously" class="numbered" />
+### All public APIs must be documented <a name="docs-obviously"></a>
 
 All public APIs must have sufficient javadocs to explaining how a developer
 would use the API. Assume the developer found it via auto-complete or while
@@ -1642,7 +1642,7 @@ and docs may be written similar to:
 public int getPriority() { ... }
 ```
 
-### Always use links in JavaDocs <a name="docs-links" class="numbered" />
+### Always use links in JavaDocs <a name="docs-links"></a>
 
 Docs should link to other docs for related constants, methods, etc. Use Javadoc
 tags (e.g., `@see` and `{@link foo}`), not just plain-text words.
@@ -1678,7 +1678,7 @@ Note that using an `IntDef` annotation such as `@ValueType` on a parameter will
 automatically generate documentation specifying the allowed types. See the
 guidance on [annotations](#use-nullability) for more information on `IntDef`.
 
-### Run update-api or docs target when adding JavaDocs <a name="docs-update-api" class="numbered" />
+### Run update-api or docs target when adding JavaDocs <a name="docs-update-api"></a>
 
 This rule is particularly important when adding `@link` or `@see` tags, and make
 sure the output looks as expected. It is common to see ERROR output in JavaDocs
@@ -1686,12 +1686,12 @@ from bad links. Either the `update-api` or `docs` Make target will perform this
 check, but the `docs` target might be quicker if you are simply changing
 javadocs and do not otherwise need to run the `update-api` target.
 
-### Use `{@code foo}` to distinguish Java values <a name="docs-code-font" class="numbered" />
+### Use `{@code foo}` to distinguish Java values <a name="docs-code-font"></a>
 
 Java values like `true`, `false`, and `null` should be wrapped with `{@code
 ...}` to distinguish them from documentation text.
 
-### `@param` and `@return` summaries should be a single sentence fragment <a name="docs-param-return" class="numbered" />
+### `@param` and `@return` summaries should be a single sentence fragment <a name="docs-param-return"></a>
 
 Parameter and return value summaries should start with a lowercase character and
 contain only a single sentence fragment. If you have additional information that
@@ -1713,13 +1713,13 @@ extends beyond a single sentence, move it to the method javadoc body.
  */
 ```
 
-### Docs annotations need explanations <a name="docs-annotations" class="numbered" />
+### Docs annotations need explanations <a name="docs-annotations"></a>
 
 Annotations `@hide` and `@removed` should include documentation as to why they
 are hidden from public API. Use of `@deprecated` annotation must include
 instructions on how to replace usages of the deprecated API.
 
-### Use `@throws` to document exceptions <a name="docs-throws" class="numbered" />
+### Use `@throws` to document exceptions <a name="docs-throws"></a>
 
 If a method throws an exception indicating a preventable error, for example
 `IllegalArgumentException` or `IllegalStateException`, the exception must be
@@ -1747,7 +1747,7 @@ the exceptions thrown on the method that receives them. Asynchronous exceptions
 should not be documented with `@throws` unless they are actually re-thrown from
 the annotated method.
 
-### End the first sentence of docs with a period <a name="docs-period" class="numbered" />
+### End the first sentence of docs with a period <a name="docs-period"></a>
 
 The doclava tool parses docs simplistically, ending the synopsis doc (the first
 sentence, used in the quick description at the top of the class docs) as soon as
@@ -1767,7 +1767,7 @@ causes:
     non-breaking space after the period; however, please don’t make this mistake
     in the first place.
 
-### Format docs to be rendered in HTML <a name="docs-html" class="numbered" />
+### Format docs to be rendered in HTML <a name="docs-html"></a>
 
 Javadocs will be rendered in HTML, so format them accordingly:
 
@@ -1799,42 +1799,42 @@ Javadocs will be rendered in HTML, so format them accordingly:
     <pre>{@code <manifest>}</pre>
     ```
 
-### Follow the API reference style guide <a name="docs-style-guide" class="numbered" />
+### Follow the API reference style guide <a name="docs-style-guide"></a>
 
 To ensure consistency in the style for class summaries, method descriptions,
 parameter descriptions, etc., follow the recommendations in the official Java
 language guidelines at
 [How to Write Doc Comments for the Javadoc Tool](http://www.oracle.com/technetwork/java/javase/documentation/index-137868.html).
 
-## Android Framework-specific rules [FW] <a name="android-framework-specific-rules" class="numbered" />
+## Android Framework-specific rules [FW] <a name="android-framework-specific-rules"></a>
 
 These rules are about APIs, patterns, and data structures that are specific to
 APIs and functionality built into the Android framework (Bundles, Parcelables,
 etc.).
 
-### Intent builders should use the `create*Intent()` pattern <a name="intent-builder-createintent" class="numbered" />
+### Intent builders should use the `create*Intent()` pattern <a name="intent-builder-createintent"></a>
 
 Creators for intents should use methods named `createFooIntent()`.
 
-### Use `Bundle`s instead of creating new general-purpose data structures <a name="prefer-bundle" class="numbered" />
+### Use `Bundle`s instead of creating new general-purpose data structures <a name="prefer-bundle"></a>
 
 Instead of creating a new type/class to hold various args or various types,
 consider simply using a `Bundle` instead.
 
-### Parcelable implementations must have public `CREATOR` field <a name="parcelable-creator" class="numbered" />
+### Parcelable implementations must have public `CREATOR` field <a name="parcelable-creator"></a>
 
 Parcelable inflation is exposed through CREATOR, not raw constructors. If a
 class implements `Parcelable`, then its `CREATOR` field must also public API and
 the class constructor must be private.
 
-### Use CharSequence for UI strings <a name="charsequence-ui-string" class="numbered" />
+### Use CharSequence for UI strings <a name="charsequence-ui-string"></a>
 
 When a string will be used in the UI, use CharSequence to allow for Spannables.
 
 If it’s just a key, or some other non-user-visible label or value, String is
 fine.
 
-### Avoid using Enums <a name="avoid-enum" class="numbered" />
+### Avoid using Enums <a name="avoid-enum"></a>
 
 Enums are expensive, both in code and memory footprint.
 
@@ -1855,18 +1855,18 @@ Gradle 1.3+, will give your code build-time type safety (when lint errors are
 enabled), while retaining the size and performance benefits of using int
 variables.
 
-### Follow Android package layering hierarchy <a name="package-layering" class="numbered" />
+### Follow Android package layering hierarchy <a name="package-layering"></a>
 
 The `android.*` package hierarchy has an implicit ordering, where lower-level
 packages cannot depend on higher-level packages.
 
-### Avoid referring to Google, other companies, and their products <a name="mentions-google" class="numbered" />
+### Avoid referring to Google, other companies, and their products <a name="mentions-google"></a>
 
 The Android platform is an open-source project and aims to be vendor neutral.
 The API should be generic and equally usable by system integrators or
 applications with the requisite permissions.
 
-### Parcelable implementations should be final <a name="parcelable-final" class="numbered" />
+### Parcelable implementations should be final <a name="parcelable-final"></a>
 
 Parcelable classes defined by the platform are always loaded from
 `framework.jar`, so it’s invalid for an app to try overriding a Parcelable
@@ -1875,7 +1875,7 @@ have the sender’s custom implementation to unpack with. Note about backward
 compatibility: if your class historically wasn’t final, but didn’t have a
 publicly available constructor, you still can mark it final.
 
-### Methods calling into system process should rethrow `RemoteException` as `RuntimeException` <a name="rethrow-remoteexception" class="numbered" />
+### Methods calling into system process should rethrow `RemoteException` as `RuntimeException` <a name="rethrow-remoteexception"></a>
 
 RemoteException is typically thrown by internal AIDL, and indicates that the
 system process has died, or the app is trying to send too much data. In both
@@ -1893,7 +1893,7 @@ try {
 }
 ```
 
-### Implement copy constructor instead of clone() <a name="avoid-clone" class="numbered" />
+### Implement copy constructor instead of clone() <a name="avoid-clone"></a>
 
 Use of the Java `clone()` method is strongly discouraged due to the lack of API
 guarantees provided by the `Object` class and difficulties inherent in extending
@@ -1919,7 +1919,7 @@ public class Foo {
         public Builder(Foo other)
 ```
 
-### Use `ParcelFileDescriptor` over `FileDescriptor`. <a name="prefer-parcelfiledescriptor" class="numbered" />
+### Use `ParcelFileDescriptor` over `FileDescriptor`. <a name="prefer-parcelfiledescriptor"></a>
 
 The `java.io.FileDescriptor` object has a poor definition of ownership, which
 can result in obscure use-after-close bugs. Instead, APIs should return or
@@ -1929,12 +1929,12 @@ FD if needed using
 or
 [getFileDescriptor()](https://developer.android.com/reference/android/os/ParcelFileDescriptor.html#getFileDescriptor\(\)).
 
-### Avoid using odd-sized numerical values. <a name="avoid-short-byte" class="numbered" />
+### Avoid using odd-sized numerical values. <a name="avoid-short-byte"></a>
 
 Avoid using “short” or “byte” values directly, since they often limit how you
 might be able to evolve the API in the future.
 
-### Avoid using BitSet. <a name="avoid-bitset" class="numbered" />
+### Avoid using BitSet. <a name="avoid-bitset"></a>
 
 `java.util.BitSet` is great for implementation but not for public API. It's
 mutable, requires an allocation for high-frequency method calls, and does not
@@ -1944,7 +1944,7 @@ For high-performance scenarios, use an `int` or `long` with `@IntDef`. For
 low-performance scenarios, consider a `Set<EnumType>`. For raw binary data, use
 `byte[]`.
 
-### Prefer `android.net.Uri`. <a name="android-uri" class="numbered" />
+### Prefer `android.net.Uri`. <a name="android-uri"></a>
 
 `android.net.Uri` is the preferred encapsulation for URIs in Android APIs.
 
@@ -1952,7 +1952,7 @@ Avoid `java.net.URI`, because it is overly strict in parsing URIs,
 and never use `java.net.URL`, because its definition of equality is severely
 broken.
 
-### Hide annotations marked as `@IntDef`, `@LongDef` or `@StringDef` <a name="no-public-typedefs" class="numbered" />
+### Hide annotations marked as `@IntDef`, `@LongDef` or `@StringDef` <a name="no-public-typedefs"></a>
 
 Annotations marked as `@IntDef`, `@LongDef` or `@StringDef` denote a set of
 valid constants that can be passed to an API. However, when they are exported as
@@ -1962,7 +1962,7 @@ values remain in the annotation's API stub.
 The annotations are exported via a seperate mechanism, and must thus be marked
 `@hide`. Note that the API linter enforces this.
 
-### Do not expose Binder interfaces as public APIs directly <a name="no-public-binder" class="numbered" />
+### Do not expose Binder interfaces as public APIs directly <a name="no-public-binder"></a>
 
 Keep AIDL interfaces as implementation details. Generated AIDL classes do not
 generally meet the API style guide requirements to begin with (for example, they
@@ -2048,7 +2048,7 @@ hidden from clients (b/135686385) and appear as public API no matter what.
 Additional code rewriting / manually written Binder interfaces may be needed
 until the generated code can be properly hidden.
 
-### Do not add new setting provider keys <a name="no-settings-provider" class="numbered" />
+### Do not add new setting provider keys <a name="no-settings-provider"></a>
 
 Do not expose new keys from
 [`Settings.Global`]
@@ -2085,9 +2085,9 @@ and the [`MODE_CHANGED_ACTION`]
 broadcast, which gave the team a lot more flexibility, and the semantics of
 the APIs are a lot clearer now.
 
-## Services <a name="services" class="numbered" />
+## Services <a name="services"></a>
 
-### Handling `Intent`s in system-bound developer services <a name="services-intents" class="numbered" />
+### Handling `Intent`s in system-bound developer services <a name="services-intents"></a>
 
 Services that are intended to be extended by the developer and bound by the
 system, for example abstract services like `NotificationListenerService`, may
@@ -2130,13 +2130,13 @@ companion object {
 }
 ```
 
-## Evolution of Android platform APIs <a name="evolution" class="numbered" />
+## Evolution of Android platform APIs <a name="evolution"></a>
 
 Policies around what types of changes may be made to existing Android APIs and
 how those changes should be implemented to maximize compatibility with existing
 apps and codebases.
 
-### Binary-breaking changes <a name="evolution-binary-compat" class="numbered" />
+### Binary-breaking changes <a name="evolution-binary-compat"></a>
 
 Binary-breaking changes are not allowed in public API and will generally raise
 errors when running `make update-api`. There may, however, be edge cases that
@@ -2147,7 +2147,7 @@ wiki entry for a detailed explanation of what types of API changes are
 compatible. Binary-breaking changes in non-public (ex. system) APIs should
 follow the Deprecate/replace cycle.
 
-### Source-breaking changes <a name="evolution-source-compat" class="numbered" />
+### Source-breaking changes <a name="evolution-source-compat"></a>
 
 Source-breaking changes are discouraged even if they are not binary-breaking.
 One example of a binary-compatible but source-breaking change is adding a
@@ -2158,7 +2158,7 @@ Source-breaking changes **will not** raise errors when running `make
 update-api`, so care must be taken to understand the impact of changes to
 existing API signatures.
 
-### Changes to private APIs (`@SystemApi`, `@TestApi`) <a name="evolution-private-apis" class="numbered" />
+### Changes to private APIs (`@SystemApi`, `@TestApi`) <a name="evolution-private-apis"></a>
 
 APIs annotated with `@TestApi` may be changed at any time.
 
@@ -2180,7 +2180,7 @@ refactoring of a system API must occur on the following schedule:
 *   API y+3 - [Hard removal](#evolution-hard-removal)
     *   Code is completely removed from source tree
 
-### Deprecation <a name="evolution-deprecation" class="numbered" />
+### Deprecation <a name="evolution-deprecation"></a>
 
 Deprecation is considered an API change and may occur in a major (e.g. letter)
 release. Use the `@Deprecated` source annotation and `@deprecated <summary>`
@@ -2211,7 +2211,7 @@ summary.
 <attr name="canRequestEnhancedWebAccessibility" format="boolean" />
 ```
 
-#### Changes to deprecated APIs <a name="evolution-deprecation-changes" class="numbered" />
+#### Changes to deprecated APIs <a name="evolution-deprecation-changes"></a>
 
 The behavior of deprecated APIs **must** be maintained, which means test
 implementations must remain the same and tests must continue to pass after the
@@ -2226,7 +2226,7 @@ subsequently deprecated within a pre-release cycle -- thus would initially enter
 the public API surface as deprecated -- should be removed before API
 finalization.
 
-### Soft removal <a name="evolution-soft-removal" class="numbered" />
+### Soft removal <a name="evolution-soft-removal"></a>
 
 Soft removal is a source-breaking change and should be avoided in public APIs
 unless explicitly approved by API Council. For system APIs, soft removals must
@@ -2255,14 +2255,14 @@ extend the class across all SDK levels.
 In rare cases where it _was never_ and _will never be_ possible for developers
 to extend a class, abstract methods may still be soft removed.
 
-### Hard removal <a name="evolution-hard-removal" class="numbered" />
+### Hard removal <a name="evolution-hard-removal"></a>
 
 Hard removal is a binary-breaking change and should never occur in public APIs.
 For system APIs, hard removals **must** be preceded by soft removal for the
 duration of a major release. Remove the entire implementation when hard-removing
 APIs.
 
-### Changing behavior of existing APIs <a name="evolution-behavior" class="numbered" />
+### Changing behavior of existing APIs <a name="evolution-behavior"></a>
 
 In some cases it can be desirable to change the implementation behavior of an
 existing API. (For example, in Android 7.0 we improved `DropBoxManager` to
@@ -2279,12 +2279,12 @@ implement a behavior change using this new framework:
 ```java {.good}
 import android.app.compat.CompatChanges;
 import android.compat.annotation.ChangeId;
-import android.compat.annotation.EnabledAfter;
+import android.compat.annotation.EnabledSince;
 
 public class MyClass {
   @ChangeId
-  // This means the change will be enabled for target SDK larger than 29 (Q), meaning R and higher.
-  @EnabledAfter(targetSdkVersion=android.os.Build.VERSION_CODES.Q)
+  // This means the change will be enabled for target SDK R and higher.
+  @EnabledSince(targetSdkVersion=android.os.Build.VERSION_CODES.R)
   // Use a bug number as the value, provide extra detail in the bug.
   // FOO_NOW_DOES_X will be the change name, and 123456789 the change id.
   static final long FOO_NOW_DOES_X = 123456789L;
