@@ -2092,6 +2092,16 @@ and the [`MODE_CHANGED_ACTION`]
 broadcast, which gave the team a lot more flexibility, and the semantics of
 the APIs are a lot clearer now.
 
+### Do not extend `Activity` and `AsyncTask` <a name="forbidden-super-class"></a>
+
+`AsyncTask` is an implementation detail. Instead, expose a listener or, in
+androidx, a `ListenableFuture` API instead.
+
+`Activity` subclasses are impossible to compose. Extending activity for your
+feature makes it incompatible with other features that require users to do the
+same. Instead, rely on composition by using tools such as
+[LifecycleObserver](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-master-dev:lifecycle/lifecycle-common/src/main/java/androidx/lifecycle/LifecycleObserver.java;l=26?q=LifecycleObserver&ss=androidx%2Fplatform%2Fframeworks%2Fsupport).
+
 ## Services <a name="services"></a>
 
 ### Handling `Intent`s in system-bound developer services <a name="services-intents"></a>
