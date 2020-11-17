@@ -115,7 +115,7 @@ public interface AnimationEndCallback {
 ```
 
 @see
-[Use Listener for single-method interfaces only, Callback otherwise](#1-use-listener-for-single-method-interfaces-callback-otherwise)
+[Use Listener for single-method interfaces only, Callback otherwise](#callbacks-listener)
 
 ### Class names should reflect what they extend <a name="classes-subclass-naming"></a>
 
@@ -251,7 +251,7 @@ public static final int fooThing = 5
 public static final int FOO_THING = 5
 ```
 
-### Use standard prefixes for constants <a name="3-use-standard-prefixes-for-constants"></a>
+### Use standard prefixes for constants <a name="use-standard-prefixes-for-constants"></a>
 
 Many of the constants used in Android are for standard things, such as flags,
 keys, and actions. These constants should have standard prefixes to make them
@@ -260,7 +260,7 @@ more identifiable as these things.
 For example, intent extras should start with EXTRA_. Intent actions should start
 with ACTION_. Constants used with Context.bindService() should start with BIND_.
 
-### Naming and scoping of key constants <a name="4-naming-and-scoping-of-key-constants"></a>
+### Naming and scoping of key constants <a name="naming-and-scoping-of-key-constants"></a>
 
 String constants values should be consistent with the constant name itself, and
 should generally be scoped to the package or domain. For example:
@@ -316,8 +316,7 @@ public static final int FLAG_SOME_OTHER_VALUE = 0x10;
 public static final int FLAG_SOME_THIRD_VALUE = 0x100;
 ```
 
-@see
-[Use standard prefixes for constants](#3-use-standard-prefixes-for-constants)
+@see [Use standard prefixes for constants](#use-standard-prefixes-for-constants)
 
 ### Use consistent resource names <a name="resource-names"></a>
 
