@@ -115,7 +115,7 @@ public interface AnimationEndCallback {
 ```
 
 @see
-[Use Listener for single-method interfaces only, Callback otherwise](#1-use-listener-for-single-method-interfaces-callback-otherwise)
+[Use Listener for single-method interfaces only, Callback otherwise](#callbacks-listener)
 
 ### Class names should reflect what they extend <a name="classes-subclass-naming"></a>
 
@@ -251,7 +251,7 @@ public static final int fooThing = 5
 public static final int FOO_THING = 5
 ```
 
-### Use standard prefixes for constants <a name="3-use-standard-prefixes-for-constants"></a>
+### Use standard prefixes for constants <a name="use-standard-prefixes-for-constants"></a>
 
 Many of the constants used in Android are for standard things, such as flags,
 keys, and actions. These constants should have standard prefixes to make them
@@ -260,7 +260,7 @@ more identifiable as these things.
 For example, intent extras should start with EXTRA_. Intent actions should start
 with ACTION_. Constants used with Context.bindService() should start with BIND_.
 
-### Naming and scoping of key constants <a name="4-naming-and-scoping-of-key-constants"></a>
+### Naming and scoping of key constants <a name="naming-and-scoping-of-key-constants"></a>
 
 String constants values should be consistent with the constant name itself, and
 should generally be scoped to the package or domain. For example:
@@ -316,8 +316,7 @@ public static final int FLAG_SOME_OTHER_VALUE = 0x10;
 public static final int FLAG_SOME_THIRD_VALUE = 0x100;
 ```
 
-@see
-[Use standard prefixes for constants](#3-use-standard-prefixes-for-constants)
+@see [Use standard prefixes for constants](#use-standard-prefixes-for-constants)
 
 ### Use consistent resource names <a name="resource-names"></a>
 
@@ -1836,24 +1835,31 @@ fine.
 
 ### Avoid using Enums <a name="avoid-enum"></a>
 
-Enums are expensive, both in code and memory footprint.
+[IntDef](https://developer.android.com/reference/kotlin/androidx/annotation/IntDef)s
+must be used over `enum`s in all platform APIs, and should be strongly
+considered in unbundled, library APIs. Only use enums when you are certain new
+values will not be added.
 
-```java {.bad}
-public enum State {
-  CONNECTING, CONNECTED, DISCONNECTED
-}
-```
+Benefits of IntDef
 
-```java {.good}
-public static final int STATE_CONNECTING = 1;
-public static final int STATE_CONNECTED = 2;
-public static final int STATE_DISCONNECTED = 3;
-```
+*   Enables adding values over time
+    *   Kotlin `when` statements can
+        [fail at runtime](https://youtrack.jetbrains.com/issue/KT-30473) if they
+        become no-longer-exhaustive due to an added enum value in platform.
+*   No class/objects used at runtime, only primitive
+    *   While R8 / Minfication can avoid this cost for unbundled library APIs,
+        this optimization cannot affect platform API classes.
 
-Note that using the @IntDef annotation, which is supported by Android Studio and
-Gradle 1.3+, will give your code build-time type safety (when lint errors are
-enabled), while retaining the size and performance benefits of using int
-variables.
+Benefits of Enum
+
+*   Idiomatic language feature of Java, Kotlin
+*   Enables exhaustive switch, `when` statement usage
+    *   Note - values must not change over time, see above
+*   Clearly scoped, and discoverable naming
+*   Enables compile time verification
+    *   e.g. a `when` statement in kotlin that returns a value
+*   Is a functioning class that can implement interfaces, have static helpers,
+    expose member/extension methods, fields.
 
 ### Follow Android package layering hierarchy <a name="package-layering"></a>
 
@@ -2084,6 +2090,16 @@ and the [`MODE_CHANGED_ACTION`]
 (https://developer.android.com/reference/android/location/LocationManager#MODE_CHANGED_ACTION)
 broadcast, which gave the team a lot more flexibility, and the semantics of
 the APIs are a lot clearer now.
+
+### Do not extend `Activity` and `AsyncTask` <a name="forbidden-super-class"></a>
+
+`AsyncTask` is an implementation detail. Instead, expose a listener or, in
+androidx, a `ListenableFuture` API instead.
+
+`Activity` subclasses are impossible to compose. Extending activity for your
+feature makes it incompatible with other features that require users to do the
+same. Instead, rely on composition by using tools such as
+[LifecycleObserver](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-master-dev:lifecycle/lifecycle-common/src/main/java/androidx/lifecycle/LifecycleObserver.java;l=26?q=LifecycleObserver&ss=androidx%2Fplatform%2Fframeworks%2Fsupport).
 
 ## Services <a name="services"></a>
 
