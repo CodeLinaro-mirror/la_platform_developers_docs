@@ -197,8 +197,9 @@ These rules are about public fields on classes.
 
 ### Do not expose raw fields <a name="avoid-raw-fields"></a>
 
-In general, non-final fields should be private and accessible only via public
-getters and setters.
+In general, don't expose fields directly. Fields should be private and
+accessible only via public getters and setters regardless of whether these
+fields are final or non-final.
 
 Rare exceptions include simple data structures where there will never be a need
 to enhance the functionality of specifying or retrieving a field. In such cases,
