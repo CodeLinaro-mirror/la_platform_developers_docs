@@ -1606,11 +1606,6 @@ Use `MyObjectCallback` instead of `MyObjectCallbacks`.
 
 Use `MyObjectCallback` instead of `MyObjectObserver`.
 
-### Callbacks should be abstract class instead of interface <a name="callback-abstract-instead-of-interface"></a>
-
-This is to enable extension in future API levels. Interfaces can not safely add
-methods without breaking binary and source compatibility.
-
 ### Callback method names should be of the format `on<Something>` <a name="callback-method-naming"></a>
 
 ## Docs [D] <a name="docs"></a>
