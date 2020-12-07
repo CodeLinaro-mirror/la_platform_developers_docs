@@ -17,8 +17,8 @@ tool.
 
 [API Lint](https://cs.android.com/android/platform/superproject/+/master:tools/metalava/src/main/java/com/android/tools/metalava/ApiLint.kt)
 is integrated into the Metalava static analysis tool and runs as part of the
-platform build. You can run it manually from an [AOSP checkout](https://source.android.com/setup/build/downloading)
-with:
+platform build. You can run it manually from an
+[AOSP checkout](https://source.android.com/setup/build/downloading) with:
 
 ```bash
 # Run lint on public API
@@ -507,8 +507,8 @@ lambda, the SAM class parameter should be placed last.**
 
 ### Do not remove default parameter values <a name="default-value-removal"></a>
 
-If a method has shipped with a parameter with a default value, removal
-of the default value is a source incompatible change.
+If a method has shipped with a parameter with a default value, removal of the
+default value is a source incompatible change.
 
 ### The most distinctive and identifying method parameters should be first <a name="distinctive-params-first"></a>
 
@@ -572,8 +572,8 @@ Builder constructor should throw an `NullPointerException` (consider using
 #### Builder class _should_ be a final static inner class of their built type <a name="builders-static-inner"></a>
 
 For the sake of logical organization within a package, builder classes should
-typically be exposed as final inner classes of their built types,
-ex. `Tone.Builder` rather than `ToneBuilder`.
+typically be exposed as final inner classes of their built types, ex.
+`Tone.Builder` rather than `ToneBuilder`.
 
 #### Builder setters should take `@Nullable` arguments if the builder has newBuilder constructor <a name="builders-nullable-setters"></a>
 
@@ -729,9 +729,9 @@ return value.
 
 For a class property `var foo: Foo` Kotlin will autogenerate `get`/`set` methods
 using a simple rule: prepend `get` and uppercase the first character for the
-getter, and prepend `set` and uppercase the first character for the setter.
-The above declaration will produce methods named `public Foo getFoo()` and
-`public void setFoo(Foo foo)`, respectively.
+getter, and prepend `set` and uppercase the first character for the setter. The
+above declaration will produce methods named `public Foo getFoo()` and `public
+void setFoo(Foo foo)`, respectively.
 
 If the property is of type `Boolean` an additional rule applies in name
 generation: if the property name begins with `is`, then `get` is not prepended
@@ -1950,9 +1950,8 @@ low-performance scenarios, consider a `Set<EnumType>`. For raw binary data, use
 
 `android.net.Uri` is the preferred encapsulation for URIs in Android APIs.
 
-Avoid `java.net.URI`, because it is overly strict in parsing URIs,
-and never use `java.net.URL`, because its definition of equality is severely
-broken.
+Avoid `java.net.URI`, because it is overly strict in parsing URIs, and never use
+`java.net.URL`, because its definition of equality is severely broken.
 
 ### Hide annotations marked as `@IntDef`, `@LongDef` or `@StringDef` <a name="no-public-typedefs"></a>
 
@@ -2009,9 +2008,9 @@ public IFooManager {
 ```
 
 and if later a new argument is needed for this call, the internal interface can
-be kept simple and convenient overloads added to the public API.
-And the wrapping layer can be used to handle other backwards-compatibility
-concerns as the implementation evolves, as well:
+be kept simple and convenient overloads added to the public API. And the
+wrapping layer can be used to handle other backwards-compatibility concerns as
+the implementation evolves, as well:
 
 ```java {.good}
 /**
@@ -2053,17 +2052,14 @@ until the generated code can be properly hidden.
 ### Do not add new setting provider keys <a name="no-settings-provider"></a>
 
 Do not expose new keys from
-[`Settings.Global`]
-(https://developer.android.com/reference/android/provider/Settings.Global),
-[`Settings.System`]
-(https://developer.android.com/reference/android/provider/Settings.System),
+[`Settings.Global`](https://developer.android.com/reference/android/provider/Settings.Global),
+[`Settings.System`](https://developer.android.com/reference/android/provider/Settings.System),
 and/or
-[`Settings.Secure`]
-(https://developer.android.com/reference/android/provider/Settings.Secure).
+[`Settings.Secure`](https://developer.android.com/reference/android/provider/Settings.Secure).
 
-Instead, add a proper getter and setter Java API in a relevant class,
-which is typically a "manager" class.
-Add a listener mechanism or a broadcast to notify clients of changes as needed.
+Instead, add a proper getter and setter Java API in a relevant class, which is
+typically a "manager" class. Add a listener mechanism or a broadcast to notify
+clients of changes as needed.
 
 SettingsProvider settings have a number of problems compared to getters/setters:
 
@@ -2073,19 +2069,18 @@ SettingsProvider settings have a number of problems compared to getters/setters:
     *   For example, it's not possible to protect your setting with a custom
         permission.
 *   No proper way to add custom logic properly.
-    *   For example, it's not poissble to change setting A's value depending
-        on setting B's value.
+    *   For example, it's not poissble to change setting A's value depending on
+        setting B's value.
 
-Example: [`Settings.Secure.LOCATION_MODE`]
-(https://developer.android.com/reference/android/provider/Settings.Secure#LOCATION_MODE)
-has existed for a long time, but the location team has deprecated it
-for a proper Java API
-[`LocationManager.isLocationEnabled()`]
-(https://developer.android.com/reference/android/location/LocationManager#isLocationEnabled())
-and the [`MODE_CHANGED_ACTION`]
-(https://developer.android.com/reference/android/location/LocationManager#MODE_CHANGED_ACTION)
-broadcast, which gave the team a lot more flexibility, and the semantics of
-the APIs are a lot clearer now.
+Example:
+[`Settings.Secure.LOCATION_MODE`](https://developer.android.com/reference/android/provider/Settings.Secure#LOCATION_MODE)
+has existed for a long time, but the location team has deprecated it for a
+proper Java API
+[`LocationManager.isLocationEnabled()`](https://developer.android.com/reference/android/location/LocationManager#isLocationEnabled\(\))
+and the
+[`MODE_CHANGED_ACTION`](https://developer.android.com/reference/android/location/LocationManager#MODE_CHANGED_ACTION)
+broadcast, which gave the team a lot more flexibility, and the semantics of the
+APIs are a lot clearer now.
 
 ### Do not extend `Activity` and `AsyncTask` <a name="forbidden-super-class"></a>
 
@@ -2096,6 +2091,65 @@ androidx, a `ListenableFuture` API instead.
 feature makes it incompatible with other features that require users to do the
 same. Instead, rely on composition by using tools such as
 [LifecycleObserver](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-master-dev:lifecycle/lifecycle-common/src/main/java/androidx/lifecycle/LifecycleObserver.java;l=26?q=LifecycleObserver&ss=androidx%2Fplatform%2Fframeworks%2Fsupport).
+
+### Use the `Context`'s `getUser()` <a name="use-context-user"></a>
+
+Classes bound to a `Context`, such as anything returned from
+`Context.getSystemService()` should use the user bound to the `Context` instead
+of exposing members that target specific users.
+
+```java {.good}
+class FooManager {
+  Context mContext;
+
+  void fooBar() {
+    mIFooBar.fooBarForUser(mContext.getUser());
+  }
+}
+```
+
+```java {.bad}
+class FooManager {
+  Context mContext;
+
+  Foobar getFoobar() {
+    // Bad: doesn't appy mContext.getUserId().
+    mIFooBar.fooBarForUser(Process.myUserHandle());
+  }
+
+  Foobar getFoobar() {
+    // Also bad: doesn't appy mContext.getUserId().
+    mIFooBar.fooBar();
+  }
+
+  Foobar getFoobarForUser(UserHandle user) {
+    mIFooBar.fooBarForUser(user);
+  }
+}
+```
+
+Exception: A method may accept a user argument if it accepts values that don't
+represent a single user, such as `UserHandle.ALL`.
+
+### Use `UserHandle` instead of plain `int`s <a name="use-userhandle"></a>
+
+`UserHandle` is preferred to ensure type safety and avoid conflating user IDs
+with uids.
+
+```java {.good}
+Foobar getFoobarForUser(UserHandle user);
+```
+
+```java {.bad}
+Foobar getFoobarForUser(int userId);
+```
+
+Where unavoidable, `int`s representing a user ID must be annotated with
+`@UserIdInt`.
+
+```java
+Foobar getFoobarForUser(@UserIdInt int user);
+```
 
 ## Services <a name="services"></a>
 
@@ -2182,8 +2236,8 @@ refactoring of a system API must occur on the following schedule:
     *   Mark the code as @Deprecated
     *   Add replacements, and link to the replacement in the javadoc for the
         deprecated code using the @deprecated tag.
-    *   Mid-development-cycle, file bugs against internal users telling them
-        API is going away, giving them a chance to ensure replacement APIs are
+    *   Mid-development-cycle, file bugs against internal users telling them API
+        is going away, giving them a chance to ensure replacement APIs are
         adequate.
 *   API y+2 - [Soft removal](#evolution-soft-removal)
     *   Mark code as @removed
