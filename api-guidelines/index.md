@@ -430,23 +430,56 @@ names, return types, and access specifiers.
 
 ### Time <a name="time"></a>
 
-#### Methods expressing durations should be named duration, and use long type <a name="long-durations"></a>
+#### Prefer `java.time.*` types where possible <a name="java-time-types"></a>
+
+`java.time.Duration`, `java.time.Instant` and many other `java.time.*` types
+are available on all platform versions through
+[desugaring](https://developer.android.com/studio/write/java8-support-table)
+and should be preferred when expressing time in API paramters or
+return values.
+
+Prefer exposing only variants of an API that accept or return
+`java.time.Duration` or `java.time.Instant` and omit primitive variants
+with the same functionality unless the API domain is one where object allocation
+in intended usage patterns would have a prohibitive performance impact.
+
+#### Methods expressing durations should be named duration <a name="durations"></a>
 
 If a time value expresses the duration of time involved, name the parameter
-“duration”, not “time”. Durations in the platform use milliseconds as long (not
-int).
+“duration”, not “time”.
 
 ```java {.bad}
-ValueAnimator.setTime(long);
+ValueAnimator.setTime(java.time.Duration);
 ```
 
 ```java {.good}
+ValueAnimator.setDuration(java.time.Duration);
+```
+
+**Exceptions:**
+
+“timeout” is appropriate when the duration specifically applies to a
+timeout value.
+
+“time” with a type of `java.time.Instant` is appropriate when referring to
+a specific point in time, not a duration.
+
+#### Methods expressing durations or time as a primitive should be named with their time unit, and use `long` <a name="long-durations"></a>
+
+Methods accepting or returning durations as a primitive should suffix the
+method name with the associated time units (e.g. `Millis`, `Nanos`, `Seconds`)
+to reserve the undecorated name for use with `java.time.Duration`.
+See [Time](#java-time-types).
+
+Primitive time parameters or return values should use `long`, not `int`.
+
+```java {.bad}
 ValueAnimator.setDuration(long);
 ```
 
-Exceptions: “timeout” is appropriate when the duration specifically applies to a
-timeout value. And “time” is appropriate when it is referring to a specific
-point in time, not a duration.
+```java {.good}
+ValueAnimator.setDurationNanos(long);
+```
 
 #### Methods expressing units of time should prefer non-abbreviated shorthand for unit names <a name="unit-names"></a>
 
