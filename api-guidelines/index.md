@@ -2123,7 +2123,7 @@ androidx, a `ListenableFuture` API instead.
 `Activity` subclasses are impossible to compose. Extending activity for your
 feature makes it incompatible with other features that require users to do the
 same. Instead, rely on composition by using tools such as
-[LifecycleObserver](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-master-dev:lifecycle/lifecycle-common/src/main/java/androidx/lifecycle/LifecycleObserver.java;l=26?q=LifecycleObserver&ss=androidx%2Fplatform%2Fframeworks%2Fsupport).
+[LifecycleObserver](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:lifecycle/lifecycle-common/src/main/java/androidx/lifecycle/LifecycleObserver.java;l=26?q=LifecycleObserver&ss=androidx%2Fplatform%2Fframeworks%2Fsupport).
 
 ### Use the `Context`'s `getUser()` <a name="use-context-user"></a>
 
