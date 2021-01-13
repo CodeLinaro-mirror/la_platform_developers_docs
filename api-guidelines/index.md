@@ -2334,6 +2334,14 @@ references to the APIs and use the `@removed <summary>` docs annotation when
 soft-removing APIs. Your summary **must** include the reason for removal and may
 include a migration strategy as explained in Deprecation.
 
+The behavior of soft-removed APIs **may** be maintained as-is but more
+importantly **must** be preserved such that existing callers will not crash when
+calling the API. In some cases, that may mean preserving behavior.
+
+Test coverage **must** be maintained, but the content of the tests may need to
+change to accomodate for behavioral changes. Tests must still ensure that
+existing callers do not crash at run time.
+
 ```java {.good}
 /**
  * Ringer volume. This is ...
@@ -2360,6 +2368,9 @@ Hard removal is a binary-breaking change and should never occur in public APIs.
 For system APIs, hard removals **must** be preceded by soft removal for the
 duration of a major release. Remove the entire implementation when hard-removing
 APIs.
+
+Tests for hard-removed APIs **must** be removed since they will no longer
+compile otherwise.
 
 ### Changing behavior of existing APIs <a name="evolution-behavior"></a>
 
