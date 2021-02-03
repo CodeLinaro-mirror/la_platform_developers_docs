@@ -430,23 +430,56 @@ names, return types, and access specifiers.
 
 ### Time <a name="time"></a>
 
-#### Methods expressing durations should be named duration, and use long type <a name="long-durations"></a>
+#### Prefer `java.time.*` types where possible <a name="java-time-types"></a>
+
+`java.time.Duration`, `java.time.Instant` and many other `java.time.*` types
+are available on all platform versions through
+[desugaring](https://developer.android.com/studio/write/java8-support-table)
+and should be preferred when expressing time in API paramters or
+return values.
+
+Prefer exposing only variants of an API that accept or return
+`java.time.Duration` or `java.time.Instant` and omit primitive variants
+with the same functionality unless the API domain is one where object allocation
+in intended usage patterns would have a prohibitive performance impact.
+
+#### Methods expressing durations should be named duration <a name="durations"></a>
 
 If a time value expresses the duration of time involved, name the parameter
-“duration”, not “time”. Durations in the platform use milliseconds as long (not
-int).
+“duration”, not “time”.
 
 ```java {.bad}
-ValueAnimator.setTime(long);
+ValueAnimator.setTime(java.time.Duration);
 ```
 
 ```java {.good}
+ValueAnimator.setDuration(java.time.Duration);
+```
+
+**Exceptions:**
+
+“timeout” is appropriate when the duration specifically applies to a
+timeout value.
+
+“time” with a type of `java.time.Instant` is appropriate when referring to
+a specific point in time, not a duration.
+
+#### Methods expressing durations or time as a primitive should be named with their time unit, and use `long` <a name="long-durations"></a>
+
+Methods accepting or returning durations as a primitive should suffix the
+method name with the associated time units (e.g. `Millis`, `Nanos`, `Seconds`)
+to reserve the undecorated name for use with `java.time.Duration`.
+See [Time](#java-time-types).
+
+Primitive time parameters or return values should use `long`, not `int`.
+
+```java {.bad}
 ValueAnimator.setDuration(long);
 ```
 
-Exceptions: “timeout” is appropriate when the duration specifically applies to a
-timeout value. And “time” is appropriate when it is referring to a specific
-point in time, not a duration.
+```java {.good}
+ValueAnimator.setDurationNanos(long);
+```
 
 #### Methods expressing units of time should prefer non-abbreviated shorthand for unit names <a name="unit-names"></a>
 
@@ -575,11 +608,43 @@ For the sake of logical organization within a package, builder classes should
 typically be exposed as final inner classes of their built types, ex.
 `Tone.Builder` rather than `ToneBuilder`.
 
-#### Builder setters should take `@Nullable` arguments if the builder has newBuilder constructor <a name="builders-nullable-setters"></a>
+#### Builders _may_ include a constructor to create a new instance from an existing instance <a name="builders-copy"></a>
 
-Resetting is essential if there is newBuilder functionality where you can only
-re-build an instance based on an existing one. If newBuilder does not exist then
-you can have either @Nullable or @NonNullable arguments.
+Builders _may_ include a copy constructor to create a new builder instance from
+an existing builder or built object. They _should not_ provide alternative
+methods for creating builder instances from existing builders or build objects.
+
+```java {.bad}
+public class Tone {
+  public static class Builder {
+    public Builder clone();
+  }
+
+  public Builder toBuilder();
+}
+```
+
+```java {.good}
+public class Tone {
+  public static class Builder {
+    public Builder(Builder original);
+    public Builder(Tone original);
+  }
+}
+```
+
+##### Builder setters should take `@Nullable` arguments if the builder has copy constructor <a name="builders-copy-nullable-setters"></a>
+
+Resetting is essential if a new instance of a builder may be created from an
+existing instance. If no copy constructor is available, then the builder may
+have either `@Nullable` or `@NonNullable` arguments.
+
+```java {.good}
+public static class Builder {
+  public Builder(Builder original);
+  public Builder setObjectValue(@Nullable Object value);
+}
+```
 
 #### Builder setters may be provided for mutable properties where setters are available on the build class <a name="builders-mutable-setters"></a>
 
@@ -2090,7 +2155,7 @@ androidx, a `ListenableFuture` API instead.
 `Activity` subclasses are impossible to compose. Extending activity for your
 feature makes it incompatible with other features that require users to do the
 same. Instead, rely on composition by using tools such as
-[LifecycleObserver](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-master-dev:lifecycle/lifecycle-common/src/main/java/androidx/lifecycle/LifecycleObserver.java;l=26?q=LifecycleObserver&ss=androidx%2Fplatform%2Fframeworks%2Fsupport).
+[LifecycleObserver](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:lifecycle/lifecycle-common/src/main/java/androidx/lifecycle/LifecycleObserver.java;l=26?q=LifecycleObserver&ss=androidx%2Fplatform%2Fframeworks%2Fsupport).
 
 ### Use the `Context`'s `getUser()` <a name="use-context-user"></a>
 
@@ -2301,6 +2366,14 @@ references to the APIs and use the `@removed <summary>` docs annotation when
 soft-removing APIs. Your summary **must** include the reason for removal and may
 include a migration strategy as explained in Deprecation.
 
+The behavior of soft-removed APIs **may** be maintained as-is but more
+importantly **must** be preserved such that existing callers will not crash when
+calling the API. In some cases, that may mean preserving behavior.
+
+Test coverage **must** be maintained, but the content of the tests may need to
+change to accomodate for behavioral changes. Tests must still ensure that
+existing callers do not crash at run time.
+
 ```java {.good}
 /**
  * Ringer volume. This is ...
@@ -2327,6 +2400,9 @@ Hard removal is a binary-breaking change and should never occur in public APIs.
 For system APIs, hard removals **must** be preceded by soft removal for the
 duration of a major release. Remove the entire implementation when hard-removing
 APIs.
+
+Tests for hard-removed APIs **must** be removed since they will no longer
+compile otherwise.
 
 ### Changing behavior of existing APIs <a name="evolution-behavior"></a>
 
