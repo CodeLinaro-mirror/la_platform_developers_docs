@@ -608,11 +608,43 @@ For the sake of logical organization within a package, builder classes should
 typically be exposed as final inner classes of their built types, ex.
 `Tone.Builder` rather than `ToneBuilder`.
 
-#### Builder setters should take `@Nullable` arguments if the builder has newBuilder constructor <a name="builders-nullable-setters"></a>
+#### Builders _may_ include a constructor to create a new instance from an existing instance <a name="builders-copy"></a>
 
-Resetting is essential if there is newBuilder functionality where you can only
-re-build an instance based on an existing one. If newBuilder does not exist then
-you can have either @Nullable or @NonNullable arguments.
+Builders _may_ include a copy constructor to create a new builder instance from
+an existing builder or built object. They _should not_ provide alternative
+methods for creating builder instances from existing builders or build objects.
+
+```java {.bad}
+public class Tone {
+  public static class Builder {
+    public Builder clone();
+  }
+
+  public Builder toBuilder();
+}
+```
+
+```java {.good}
+public class Tone {
+  public static class Builder {
+    public Builder(Builder original);
+    public Builder(Tone original);
+  }
+}
+```
+
+##### Builder setters should take `@Nullable` arguments if the builder has copy constructor <a name="builders-copy-nullable-setters"></a>
+
+Resetting is essential if a new instance of a builder may be created from an
+existing instance. If no copy constructor is available, then the builder may
+have either `@Nullable` or `@NonNullable` arguments.
+
+```java {.good}
+public static class Builder {
+  public Builder(Builder original);
+  public Builder setObjectValue(@Nullable Object value);
+}
+```
 
 #### Builder setters may be provided for mutable properties where setters are available on the build class <a name="builders-mutable-setters"></a>
 
