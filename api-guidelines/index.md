@@ -2022,11 +2022,31 @@ Avoid `java.net.URI`, because it is overly strict in parsing URIs, and never use
 
 Annotations marked as `@IntDef`, `@LongDef` or `@StringDef` denote a set of
 valid constants that can be passed to an API. However, when they are exported as
-API themselves, the compiler inlines the constants and only the (now useless)
-values remain in the annotation's API stub.
+APIs themselves, the compiler inlines the constants and only the (now useless)
+values remain in the annotation's API stub (for the platform) or JAR (for
+libraries).
 
-The annotations are exported via a seperate mechanism, and must thus be marked
-`@hide`. Note that the API linter enforces this.
+As such, usages of these annotations must be marked `@hide` in the platform or
+`@hide` and `RestrictTo.Scope.LIBRARY)` in libraries. They must be marked
+`@Retention(RetentionPolicy.SOURCE)` in both cases to ensure they do not appear
+in API stubs or JARs.
+
+```java
+/** @hide */
+@RestrictTo(RestrictTo.Scope.LIBRARY)
+@Retention(RetentionPolicy.SOURCE)
+@IntDef({
+  STREAM_TYPE_FULL_IMAGE_DATA,
+  STREAM_TYPE_EXIF_DATA_ONLY,
+})
+public @interface ExifStreamType {}
+```
+
+When building the platform SDK and library AARs, a tool extracts the annotations
+and bundles them separately from the compiled sources. Android Studio reads this
+bundled format and enforces the type definitions.
+
+This guideline is enforced by Metalava in both the platform and AndroidX builds.
 
 ### Do not expose Binder interfaces as public APIs directly <a name="no-public-binder"></a>
 
