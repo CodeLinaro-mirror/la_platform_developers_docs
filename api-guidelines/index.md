@@ -2236,6 +2236,49 @@ Where unavoidable, `int`s representing a user ID must be annotated with
 Foobar getFoobarForUser(@UserIdInt int user);
 ```
 
+### Prefer listeners/callbacks to broadcast intents <a name="avoid-broadcast"></a>
+
+Broadcast intents are very powerful, but they've resulted in emergent behaviors
+that can negatively impact system health, and so new broadcast intents should be
+added judiciously.
+
+Here are some specific concerns which result in us discouraging the introduction
+of new broadcast intents:
+
+*   When sending broadcasts without the `FLAG_RECEIVER_REGISTERED_ONLY` flag,
+    they will force-start any applications which aren't already running. While
+    this can sometimes be a desired outcome, it can result in stampeding of
+    dozens of apps, negatively impacting system health. We'd recommend using
+    alternative strategies, such as `JobScheduler`, to better coordinate when
+    various preconditions are met.
+
+*   When sending broadcasts, there is little ability to filter or adjust the
+    content delivered to apps. This makes it difficult or impossible to respond
+    to future privacy concerns, or introduce behavior changes based on the
+    target SDK of the receiving app.
+
+*   Since broadcast queues are a shared resource, they can become overloaded and
+    may not result in timely delivery of your event. We've observed several
+    broadcast queues in the wild which have an end-to-end latency of 10 minutes
+    or longer.
+
+For these reasons, we encourage new features to consider using
+listeners/callbacks or other facilities such as `JobScheduler` instead of
+broadcast intents.
+
+In cases where broadcast intents still remain the ideal design, here are some
+best-practices that should be considered:
+
+*   If possible, use `Intent.FLAG_RECEIVER_REGISTERED_ONLY` to limit your
+    broadcast to apps that are already running. For example, `ACTION_SCREEN_ON`
+    uses this design to avoid waking up apps.
+*   If possible, use `Intent.setPackage()` or `Intent.setComponent()` to target
+    the broadcast at a specific app of interest. For example,
+    `ACTION_MEDIA_BUTTON` uses this design to focus on the current app handling
+    playback controls.
+*   If possible, define your broadcast as a `<protected-broadcast>` to ensure
+    that malicious apps can't impersonate the OS.
+
 ## Services <a name="services"></a>
 
 ### Handling `Intent`s in system-bound developer services <a name="services-intents"></a>
