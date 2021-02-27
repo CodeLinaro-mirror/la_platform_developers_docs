@@ -2107,7 +2107,7 @@ public class IFooService {
 
 public IFooManager {
    public void doFoo(String foo) {
-      if (mAppTargetSdkLevel &lt; 26) {
+      if (mAppTargetSdkLevel < 26) {
          useOldFooLogic(); // Apps targeting API before 26 are broken otherwise
          mFooService.doFoo(foo, FLAG_THAT_ONE_WEIRD_HACK);
       } else {
