@@ -329,9 +329,9 @@ In some cases, a public identifier or attribute may include a common prefix
 separated by an underscore:
 
 *   Platform config values such as `@string/config_recentsComponentName` in
-    [config.xml](https://cs.android.com/android/frameworks/base/core/res/res/values/config.xml;l=2757)
+    [config.xml](https://cs.android.com/android/platform/superproject/+/master:frameworks/base/core/res/res/values/config.xml;l=2721;drc=60faefffe98cb30abad690ccd183ef858bb7d3eb)
 *   Layout-specific view attributes such as `@attr/layout_marginStart` in
-    [attrs.xml](https://cs.android.com/android/frameworks/base/core/res/res/values/attrs.xml;l=3426)
+    [attrs.xml](https://cs.android.com/android/platform/superproject/+/master:frameworks/base/core/res/res/values/attrs.xml;l=3446;drc=60faefffe98cb30abad690ccd183ef858bb7d3eb)
 
 Public themes and styles *must* follow the hierarchical PascalCase naming
 convention, e.g. `@style/Theme.Material.Light.DarkActionBar` or

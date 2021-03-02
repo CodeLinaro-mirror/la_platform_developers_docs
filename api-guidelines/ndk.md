@@ -233,9 +233,9 @@ so a normal JNI LocalRef will have suitable lifetime for typical usage.
 **JNI interop APIs should be in their own header with a trailing `_jni` suffix.**
 
 Example:
-[`asset_manager.h`](https://cs.android.com/android/frameworks/native/include/android/asset_manager.h)
+[`asset_manager.h`](https://cs.android.com/android/platform/superproject/+/master:frameworks/native/include/android/asset_manager.h)
 and
-[`asset_manager_jni.h`](https://cs.android.com/android/frameworks/native/include/android/asset_manager_jni.h)
+[`asset_manager_jni.h`](https://cs.android.com/android/platform/superproject/+/master:frameworks/native/include/android/asset_manager_jni.h)
 
 This helps apps to keep a clean JNI layer in their own code
 
@@ -286,7 +286,7 @@ status_t AList_getSize(const AList*, const size_t* outSize);
 ### Include a quality abort message {.numbered}
 
 For example, in
-[system_fonts.cpp](https://cs.android.com/android/frameworks/base/native/android/system_fonts.cpp;l=356):
+[system_fonts.cpp](https://cs.android.com/android/platform/superproject/+/master:frameworks/base/native/android/system_fonts.cpp;l=356;drc=01709c7469b59e451f064c266bbe442e9bef0ab4):
 
 ```c++ {.good}
 bool AFont_isItalic(const AFont* font) {
