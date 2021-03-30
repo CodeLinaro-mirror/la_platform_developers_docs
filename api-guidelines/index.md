@@ -191,6 +191,12 @@ public final class Log {
 Singleton classes must have private constructors and only be acquired through
 static `getInstance()` methods.
 
+### Classes that release resources should implement AutoClosable <a name="autocloseable"></a>
+
+Classes that release resources through `close`, `release`, `destroy` or similar
+methods should implement `java.lang.AutoClosable` to allow developers to
+automatically clean up these resources when using a `try-with-resources` block.
+
 ## Fields [F] <a name="fields"></a>
 
 These rules are about public fields on classes.
@@ -329,9 +335,9 @@ In some cases, a public identifier or attribute may include a common prefix
 separated by an underscore:
 
 *   Platform config values such as `@string/config_recentsComponentName` in
-    [config.xml](https://cs.android.com/android/frameworks/base/core/res/res/values/config.xml;l=2757)
+    [config.xml](https://cs.android.com/android/platform/superproject/+/master:frameworks/base/core/res/res/values/config.xml;l=2721;drc=60faefffe98cb30abad690ccd183ef858bb7d3eb)
 *   Layout-specific view attributes such as `@attr/layout_marginStart` in
-    [attrs.xml](https://cs.android.com/android/frameworks/base/core/res/res/values/attrs.xml;l=3426)
+    [attrs.xml](https://cs.android.com/android/platform/superproject/+/master:frameworks/base/core/res/res/values/attrs.xml;l=3446;drc=60faefffe98cb30abad690ccd183ef858bb7d3eb)
 
 Public themes and styles *must* follow the hierarchical PascalCase naming
 convention, e.g. `@style/Theme.Material.Light.DarkActionBar` or
@@ -2107,7 +2113,7 @@ public class IFooService {
 
 public IFooManager {
    public void doFoo(String foo) {
-      if (mAppTargetSdkLevel &lt; 26) {
+      if (mAppTargetSdkLevel < 26) {
          useOldFooLogic(); // Apps targeting API before 26 are broken otherwise
          mFooService.doFoo(foo, FLAG_THAT_ONE_WEIRD_HACK);
       } else {
@@ -2508,3 +2514,34 @@ Using this App Compatibility Framework design enables developers to temporarily
 disable specific behavior changes during preview and beta releases as part of
 debugging their apps, instead of forcing them to adjust to dozens of behavior
 changes simultaneously.
+
+### Forward compatibility
+
+Forward compatibility is a design characteristic that allows a system to accept
+input intended for a later version of itself. In the case of API design --
+especially platform APIs -- special attention must be paid to the initial design
+as well as future changes since developers expect to write code once, test it
+once, and have it run everywhere without issue.
+
+The most common forward compatibility issues in Android are caused by:
+
+-   Adding new constants to a set (e.g. `@IntDef` or `enum`) previously assumed
+    to be complete, e.g. where `switch` has a `default` that throws an exception
+-   Adding support for a feature that is not captured directly in the API
+    surface, e.g. support for assigning `ColorStateList`-type resources in XML
+    where previously only `<color>` resources were supported
+-   Loosening restrictions on run-time checks, e.g. removing a
+    `requireNotNull()` check that was present on older versions
+
+In all of these cases, developers will only find out that something is wrong at
+run time. Worse, they may only find out as a result of crash reports from older
+devices in the field.
+
+Additionally, these cases are all _technically_ valid API changes. They do not
+break binary or source compatibility and API lint will not catch any of these
+issues.
+
+As a result, API designers must pay careful attention when modifying existing
+classes. Ask the question, "Is this change going to cause code that's written
+and tested _only_ against the latest version of the platform to fail on older
+versions?"
