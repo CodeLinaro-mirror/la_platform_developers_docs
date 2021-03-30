@@ -2514,3 +2514,34 @@ Using this App Compatibility Framework design enables developers to temporarily
 disable specific behavior changes during preview and beta releases as part of
 debugging their apps, instead of forcing them to adjust to dozens of behavior
 changes simultaneously.
+
+### Forward compatibility
+
+Forward compatibility is a design characteristic that allows a system to accept
+input intended for a later version of itself. In the case of API design --
+especially platform APIs -- special attention must be paid to the initial design
+as well as future changes since developers expect to write code once, test it
+once, and have it run everywhere without issue.
+
+The most common forward compatibility issues in Android are caused by:
+
+-   Adding new constants to a set (e.g. `@IntDef` or `enum`) previously assumed
+    to be complete, e.g. where `switch` has a `default` that throws an exception
+-   Adding support for a feature that is not captured directly in the API
+    surface, e.g. support for assigning `ColorStateList`-type resources in XML
+    where previously only `<color>` resources were supported
+-   Loosening restrictions on run-time checks, e.g. removing a
+    `requireNotNull()` check that was present on older versions
+
+In all of these cases, developers will only find out that something is wrong at
+run time. Worse, they may only find out as a result of crash reports from older
+devices in the field.
+
+Additionally, these cases are all _technically_ valid API changes. They do not
+break binary or source compatibility and API lint will not catch any of these
+issues.
+
+As a result, API designers must pay careful attention when modifying existing
+classes. Ask the question, "Is this change going to cause code that's written
+and tested _only_ against the latest version of the platform to fail on older
+versions?"
