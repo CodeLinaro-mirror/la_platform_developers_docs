@@ -1317,6 +1317,26 @@ public Set<PermissionInfo> getGrantedPermissions() {
 }
 ```
 
+#### Explicitly mutable return types
+
+APIs that return collections should ideally not modify the returned collection
+object after returning. If the returned collection must change or be reused in
+some way, for example, an adapted view of a mutable data set, the precise
+behavior of when the contents of a previously returned collection can change
+must be documented and/or appeal to an appropriate established convention.
+For example:
+
+```kotlin {.good}
+/**
+ * Returns a view of this object as a list of [Item]s.
+ */
+fun MyObject.asList(): List<Item> = MyObjectListWrapper(this)
+```
+
+The Kotlin `.asFoo()` convention is described
+[below](#kotlin-conversion-functions) and permits the collection returned by
+`.asList()` to change if the original collection changes.
+
 ### Use of `vararg` parameter type <a name="methods-vararg"></a>
 
 Both Kotlin and Java APIs are encouraged to use `vararg` in cases where the
