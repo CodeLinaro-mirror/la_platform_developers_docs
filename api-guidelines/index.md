@@ -62,7 +62,7 @@ may contain slightly newer information that has not yet been propagated.
 
 For example: method name should be `runCtsTests` and not `runCTSTests`.
 
-### Names shouldn't end with Impl <a name="dont-end-with-impl"></a>
+### Names shouldn't end with `Impl` <a name="dont-end-with-impl"></a>
 
 This exposes implementation details, avoid that.
 
@@ -73,16 +73,23 @@ These are rules about classes, interfaces, and inheritance.
 ### Inherit new public classes from the appropriate base class <a name="classes-inheritance"></a>
 
 Inheritance exposes API in your subclass which may not be appropriate. For
-example, a new public subclass of FrameLayout will look like a FrameLayout (plus
-the new functionality/API). If that inherited API is not appropriate for your
-use case, inherit from something further up the tree (for example, ViewGroup or
-even View, instead of FrameLayout).
+example, a new public subclass of `FrameLayout` will look like a `FrameLayout`
+(plus the new functionality/API). If that inherited API is not appropriate for
+your use case, inherit from something further up the tree (for example,
+`ViewGroup` or even `View`, instead of `FrameLayout`).
+
+If you are tempted to override methods from the base class to throw
+`@UnsupportedOperationException`, reconsider which base class you are using.
 
 ### Use the base collections classes <a name="classes-collections"></a>
 
 Whether taking a collection as an argument or returning it as a value, always
 prefer the base class over the specific implementation (e.g. return `List<Foo>`
 rather than `ArrayList<Foo>`).
+
+Use a base class that expresses appropriate constraints for the API. For
+example, an API whose collection must be ordered should use `List` and an API
+whose collection must consist of unique elements should use `Set`.
 
 ### Abstract classes versus interfaces <a name="classes-interfaces"></a>
 
@@ -119,7 +126,7 @@ public interface AnimationEndCallback {
 
 ### Class names should reflect what they extend <a name="classes-subclass-naming"></a>
 
-For example, classes which extend “Service” should be named “FooService” for
+For example, classes which extend `Service` should be named `FooService` for
 clarity.
 
 ```java {.bad}
@@ -164,7 +171,7 @@ If you are **targeting Kotlin**, prefer `suspend` functions.
 suspend fun asyncLoadFoo(): Foo
 ```
 
-### Do not use Optional <a name="classes-avoid-optional"></a>
+### Do not use `Optional` <a name="classes-avoid-optional"></a>
 
 While `Optional` can have advantages in some API surfaces it is inconsistent
 with the existing Android API surface area. `@Nullable` and `@NonNull` provide
@@ -191,7 +198,7 @@ public final class Log {
 Singleton classes must have private constructors and only be acquired through
 static `getInstance()` methods.
 
-### Classes that release resources should implement AutoClosable <a name="autocloseable"></a>
+### Classes that release resources should implement `AutoClosable` <a name="autocloseable"></a>
 
 Classes that release resources through `close`, `release`, `destroy` or similar
 methods should implement `java.lang.AutoClosable` to allow developers to
@@ -222,7 +229,7 @@ a field is exposed as a public field, mark that field `final`.
 
 Do not reference internal field names in public API.
 
-### Use public instead of protected <a name="public-fields"></a>
+### Use `public` instead of `protected` <a name="public-fields"></a>
 
 @see [Use public instead of protected](#avoid-protected)
 
@@ -233,7 +240,7 @@ These are rules about public constants.
 ### Flag constants should be non-overlapping `int` or `long` values <a name="overlapping-constants"></a>
 
 “Flags” implies bits that can be combined into some union value. If this is not
-the case, do not call the variable/constant “flag”.
+the case, do not call the variable/constant `flag`.
 
 ```java {.bad}
 public static final int FLAG_SOMETHING = 2;
@@ -248,7 +255,7 @@ public static final int FLAG_PRESENTATION = 1 << 3;
 ### static final constants should use all-cap, underscore-separated naming convention <a name="constant-naming"></a>
 
 All words in the constant should be capitalized and multiple words should be
-separated by _. For example:
+separated by `_`. For example:
 
 ```java {.bad}
 public static final int fooThing = 5
@@ -264,8 +271,9 @@ Many of the constants used in Android are for standard things, such as flags,
 keys, and actions. These constants should have standard prefixes to make them
 more identifiable as these things.
 
-For example, intent extras should start with EXTRA_. Intent actions should start
-with ACTION_. Constants used with Context.bindService() should start with BIND_.
+For example, intent extras should start with `EXTRA_`. Intent actions should
+start with `ACTION_`. Constants used with `Context.bindService()` should start
+with `BIND_`.
 
 ### Naming and scoping of key constants <a name="naming-and-scoping-of-key-constants"></a>
 
@@ -282,7 +290,7 @@ is neither named consistently nor appropriately scoped. Instead, consider:
 public static final String FOO_THING = “android.fooservice.FOO_THING”
 ```
 
-Prefixes of “android” in scoped string constants are reserved for the Android
+Prefixes of `android` in scoped string constants are reserved for the Android
 Open Source Project.
 
 Intent actions and extras should be namespaced using the package name they are
@@ -298,7 +306,7 @@ public static final String EXTRA_BAZ = “android.foo.bar.extra.BAZ”
 }
 ```
 
-### Use public instead of protected <a name="public-constants"></a>
+### Use `public` instead of `protected` <a name="public-constants"></a>
 
 @see [Use public instead of protected](#avoid-protected)
 
@@ -423,7 +431,7 @@ when they wrote their app are exhaustive. If you’re unwilling to set this
 expectation, reconsider whether a catch-all constant is a good idea for your
 API.
 
-### Integer or String constant? <a name="integer-or-string-constant"></a>
+### Integer or `String` constant? <a name="integer-or-string-constant"></a>
 
 Use integer constants if the namespace for values is not extensible outside of
 your package. Use string constants if the namespace is shared or can be extended
@@ -539,10 +547,10 @@ accept different types of arguments if the method is polymorphic. If the
 overloaded method does something fundamentally different, then give it a new
 name.
 
-**Note: The guideline on placement of [single abstract method](#sam-types)
+Note: The guideline on placement of [single abstract method](#sam-types)
 parameters (ex. `Runnable`, listeners) overrides this guideline. In cases where
 a developer could reasonably expected to write the body of a SAM class as a
-lambda, the SAM class parameter should be placed last.**
+lambda, the SAM class parameter should be placed last.
 
 ### Do not remove default parameter values <a name="default-value-removal"></a>
 
@@ -900,13 +908,17 @@ One getter should be provided to obtain the full bitmask.
 public int getScrollIndicators();
 ```
 
-### Use public instead of protected <a name="avoid-protected"></a>
+### Use `public` instead of `protected` <a name="avoid-protected"></a>
 
-Always prefer public to protected in public API. Protected access ends up being
-painful in the long run, because implementers have to override to implement the
-functionality in cases where external access would have been just as good.
+Always prefer `public` to `protected` in public API. Protected access ends up
+being painful in the long run, because implementers have to override to
+implement the functionality in cases where external access would have been just
+as good.
 
-### Implement neither or both of equals() and hashCode() <a name="equals-and-hashcode"></a>
+Remember that `protected` visibility **does not** prevent developers from
+calling an API -- it only makes it slightly more obnoxious.
+
+### Implement neither or both of `equals()` and `hashCode()` <a name="equals-and-hashcode"></a>
 
 If you override one, you must override the other.
 
@@ -951,9 +963,10 @@ public String toString() {
 This can effectively discourage developers from writing test assertions like
 `assertThat(a.toString()).isEqualTo(b.toString())` on your objects.
 
-### Use createFoo when returning newly created objects <a name="create-methods"></a>
+### Use `createFoo` when returning newly created objects <a name="create-methods"></a>
 
-Use create, not get, for methods that will create return values.
+Use the prefix `create`, not `get` or `new`, for methods that will create return
+values, e.g. by constructing new objects.
 
 When the method will create an object to return, make that clear in the method
 name.
@@ -970,12 +983,12 @@ public FooThing createFooThing() {
 }
 ```
 
-### Methods accepting File objects should also accept streams <a name="files-and-streams"></a>
+### Methods accepting `File` objects should also accept streams <a name="files-and-streams"></a>
 
 Data storage locations on Android are not always files on disk. For example,
-content passed across user boundaries is represented as content:// Uris. To
-enable processing of various data sources, APIs which accept File objects should
-also accept InputStream and/or OutputStream.
+content passed across user boundaries is represented as `content://` `Uri`s. To
+enable processing of various data sources, APIs which accept `File` objects
+should also accept `InputStream` and/or `OutputStream`.
 
 ```java {.good}
 public void setDataSource(File file)
@@ -1179,9 +1192,9 @@ public void setTitleItem(@NonNull IconCompat icon, @ImageMode mode, boolean isLo
 public void clearTitleItem()
 ```
 
-### Prefer non-Nullable (e.g. `@NonNull`) return types where possible <a name="prefer-nonnull-return"></a>
+### Prefer non-`Nullable` (e.g. `@NonNull`) return types where possible <a name="prefer-nonnull-return"></a>
 
-For container types -- Bundles, Collections, etc. -- return an empty (and
+For container types -- `Bundle`s, `Collection`s, etc. -- return an empty (and
 immutable, where applicable) container. For objects,
 
 ```java {.good}
@@ -1189,11 +1202,11 @@ immutable, where applicable) container. For objects,
 public Bundle getExtras() { ... }
 ```
 
-NOTE that `Intent.getExtras()` returns a `@Nullable` Bundle and specifies a case
-where it returns null, but this was a mistake that should be avoided in future
+Note: `Intent.getExtras()` returns a `@Nullable` Bundle and specifies a case
+where it returns `null`, but this was a mistake that should be avoided in future
 APIs.
 
-### Nullability annotations for get/set pairs must agree <a name="symmetric-nullability"></a>
+### Nullability annotations for `get`/`set` pairs must agree <a name="symmetric-nullability"></a>
 
 Get/set method pairs for a single logical property should always agree in their
 nullability annotations. Failing to follow this guideline will defeat Kotlin's
@@ -1386,7 +1399,7 @@ meaning:
 *   `Collection<Foo>,` if your API is indifferent to the order and allows
     duplicates.
 
-Note: Don’t forget that Java Collections are mutable by default, so consider
+Note: Remember that Java Collections are mutable by default, so consider
 defensive copying for your return and parameter types. Another option for the
 return type is `Collection.unmodifiable*`.
 
@@ -1513,7 +1526,7 @@ public void registerFooCallback(
     @NonNull FooCallback callback)
 ```
 
-NOTE Developers ***must*** provide a valid `Executor`. The new
+Note: Developers ***must*** provide a valid `Executor`. The new
 `@CallbackExecutor` annotation will add automatic documentation to tell
 developers about common default options. Also note that the callback argument is
 required to be last to enable idiomatic usage from Kotlin.
@@ -1597,11 +1610,11 @@ should have a matching
 unregisterThing(Thing)
 ```
 
-### Register/unregister callback, add/remove listener <a name="callbacks-accessors"></a>
+### `register`/`unregister` callback, `add`/`remove` listener <a name="callbacks-accessors"></a>
 
-Callback objects should be added via a register method and removed via an
-unregister method. Listener objects should be added via an add method and
-removed via a remove method.
+Callback objects should be added via a `register` method and removed via an
+`unregister` method. Listener objects should be added via an `add` method and
+removed via a `remove` method.
 
 For example:
 
@@ -1913,11 +1926,12 @@ Parcelable inflation is exposed through CREATOR, not raw constructors. If a
 class implements `Parcelable`, then its `CREATOR` field must also public API and
 the class constructor must be private.
 
-### Use CharSequence for UI strings <a name="charsequence-ui-string"></a>
+### Use `CharSequence` for UI strings <a name="charsequence-ui-string"></a>
 
-When a string will be used in the UI, use CharSequence to allow for Spannables.
+When a string will be presented in a user interface, use `CharSequence` to allow
+for `Spannable`s.
 
-If it’s just a key, or some other non-user-visible label or value, String is
+If it’s just a key or some other non-user-visible label or value, `String` is
 fine.
 
 ### Avoid using Enums <a name="avoid-enum"></a>
@@ -1927,7 +1941,7 @@ must be used over `enum`s in all platform APIs, and should be strongly
 considered in unbundled, library APIs. Only use enums when you are certain new
 values will not be added.
 
-Benefits of IntDef
+Benefits of` IntDef`
 
 *   Enables adding values over time
     *   Kotlin `when` statements can
@@ -1959,23 +1973,25 @@ The Android platform is an open-source project and aims to be vendor neutral.
 The API should be generic and equally usable by system integrators or
 applications with the requisite permissions.
 
-### Parcelable implementations should be final <a name="parcelable-final"></a>
+### Parcelable implementations should be `final` <a name="parcelable-final"></a>
 
 Parcelable classes defined by the platform are always loaded from
-`framework.jar`, so it’s invalid for an app to try overriding a Parcelable
-implementation. If the sending app extends a Parcelable, the receiving app won’t
-have the sender’s custom implementation to unpack with. Note about backward
+`framework.jar`, so it’s invalid for an app to try overriding a `Parcelable`
+implementation.
+
+If the sending app extends a `Parcelable`, the receiving app won’t have the
+sender’s custom implementation to unpack with. Note about backward
 compatibility: if your class historically wasn’t final, but didn’t have a
-publicly available constructor, you still can mark it final.
+publicly available constructor, you still can mark it `final`.
 
 ### Methods calling into system process should rethrow `RemoteException` as `RuntimeException` <a name="rethrow-remoteexception"></a>
 
-RemoteException is typically thrown by internal AIDL, and indicates that the
+`RemoteException` is typically thrown by internal AIDL, and indicates that the
 system process has died, or the app is trying to send too much data. In both
 cases, public API should rethrow as a `RuntimeException` to ensure that apps
 don’t accidentally persist security or policy decisions.
 
-If you know the other side of a Binder call is the system process, this simple
+If you know the other side of a `Binder` call is the system process, this simple
 boilerplate code is the best-practice:
 
 ```java {.good}
@@ -2024,7 +2040,7 @@ or
 
 ### Avoid using odd-sized numerical values. <a name="avoid-short-byte"></a>
 
-Avoid using “short” or “byte” values directly, since they often limit how you
+Avoid using `short` or `byte` values directly, since they often limit how you
 might be able to evolve the API in the future.
 
 ### Avoid using BitSet. <a name="avoid-bitset"></a>
