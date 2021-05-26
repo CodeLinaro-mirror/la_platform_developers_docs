@@ -431,6 +431,10 @@ when they wrote their app are exhaustive. If you’re unwilling to set this
 expectation, reconsider whether a catch-all constant is a good idea for your
 API.
 
+Consider also that libraries cannot specify their own `targetSdkVersion`
+separate from the app, and that handling `targetSdkVersion` behavior changes
+from library code is exceedingly complicated and error-prone.
+
 ### Integer or `String` constant? <a name="integer-or-string-constant"></a>
 
 Use integer constants if the namespace for values is not extensible outside of
