@@ -614,6 +614,28 @@ public class Tone {
 }
 ```
 
+#### Builder classes _must_ be created through a constructor <a name="builder-constructor"></a>
+
+To ensure consitent Builder creation through Android API surface, all the
+builders _must_ be created through a constructor and not a static creator
+method.
+
+```java {.bad}
+public class Tone {
+  public static Builder builder();
+  public static class Builder {
+  }
+}
+```
+
+```java {.good}
+public class Tone {
+  public static class Builder {
+    public Builder();
+  }
+}
+```
+
 #### All arguments to builder constructors _must_ be required (e.g. `@NonNull`) <a name="builders-nonnull-constructors"></a>
 
 Optional, e.g. `@Nullable`, arguments should be moved to setter methods. The
