@@ -614,6 +614,28 @@ public class Tone {
 }
 ```
 
+#### Builder classes _must_ be created through a constructor <a name="builder-constructor"></a>
+
+To ensure consitent Builder creation through Android API surface, all the
+builders _must_ be created through a constructor and not a static creator
+method.
+
+```java {.bad}
+public class Tone {
+  public static Builder builder();
+  public static class Builder {
+  }
+}
+```
+
+```java {.good}
+public class Tone {
+  public static class Builder {
+    public Builder();
+  }
+}
+```
+
 #### All arguments to builder constructors _must_ be required (e.g. `@NonNull`) <a name="builders-nonnull-constructors"></a>
 
 Optional, e.g. `@Nullable`, arguments should be moved to setter methods. The
@@ -2585,3 +2607,61 @@ As a result, API designers must pay careful attention when modifying existing
 classes. Ask the question, "Is this change going to cause code that's written
 and tested _only_ against the latest version of the platform to fail on older
 versions?"
+
+## XML Schemas <a name="xml"></a>
+
+If an XML schema serves as a stable interface between components, that schema
+must be explicitly specified and must evolve in a backward-compatible manner,
+similar to other Android APIs.  For example, the structure of XML elements and
+attributes must be preserved similar to how methods and variables are
+maintained on other Android API surfaces.
+
+### Deprecation best-practices <a name="xml-deprecation"></a>
+
+If you'd like to deprecate an XML element or attribute, you can add the
+`xs:annotation` marker, but you must continue to support any existing XML
+files by following the typical `@SystemApi` evolution lifecycle.
+
+```xml
+<xs:element name="foo">
+    <xs:complexType>
+        <xs:sequence>
+            <xs:element name="name" type="xs:string">
+                <xs:annotation name="Deprecated"/>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+</xs:element>
+```
+
+### Element types must be preserved <a name="xml-element-types"></a>
+
+Schemas support the `sequence` element, `choice` element and `all` elements as
+child elements of `complexType` element. However, these child elements differ in
+the number and order of their child elements, so modifying an existing type
+would be an incompatible change.
+
+If you want to modify an existing type, the best-practice is to deprecate the
+old type and introduce a new type to replace it.
+
+```xml
+<!-- Original "sequence" value -->
+<xs:element name="foo">
+    <xs:complexType>
+        <xs:sequence>
+            <xs:element name="name" type="xs:string">
+                <xs:annotation name="Deprecated"/>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+</xs:element>
+
+<!-- New "choice" value -->
+<xs:element name="fooChoice">
+    <xs:complexType>
+        <xs:choice>
+            <xs:element name="name" type="xs:string"/>
+        </xs:choice>
+    </xs:complexType>
+</xs:element>
+```
