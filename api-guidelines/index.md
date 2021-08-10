@@ -448,7 +448,7 @@ names, return types, and access specifiers.
 
 ### Time <a name="time"></a>
 
-#### Prefer `java.time.*` types where possible <a name="java-time-types"></a>
+#### Prefer `java.time.*` types where possible <a name="time-types"></a>
 
 `java.time.Duration`, `java.time.Instant` and many other `java.time.*` types
 are available on all platform versions through
@@ -461,7 +461,7 @@ Prefer exposing only variants of an API that accept or return
 with the same functionality unless the API domain is one where object allocation
 in intended usage patterns would have a prohibitive performance impact.
 
-#### Methods expressing durations should be named duration <a name="durations"></a>
+#### Methods expressing durations should be named duration <a name="time-durations"></a>
 
 If a time value expresses the duration of time involved, name the parameter
 “duration”, not “time”.
@@ -482,24 +482,25 @@ timeout value.
 “time” with a type of `java.time.Instant` is appropriate when referring to
 a specific point in time, not a duration.
 
-#### Methods expressing durations or time as a primitive should be named with their time unit, and use `long` <a name="long-durations"></a>
+#### Methods expressing durations or time as a primitive should be named with their time unit, and use `long` <a name="time-long-units"></a>
 
 Methods accepting or returning durations as a primitive should suffix the
 method name with the associated time units (e.g. `Millis`, `Nanos`, `Seconds`)
 to reserve the undecorated name for use with `java.time.Duration`.
 See [Time](#java-time-types).
 
-Primitive time parameters or return values should use `long`, not `int`.
+Primitive time parameters or return values should use `long`, not `int`, and
+should be annotated with `@DurationMillisLong` where applicable.
 
 ```java {.bad}
-ValueAnimator.setDuration(long);
+ValueAnimator.setDuration(@DurationMillisLong long);
 ```
 
 ```java {.good}
 ValueAnimator.setDurationNanos(long);
 ```
 
-#### Methods expressing units of time should prefer non-abbreviated shorthand for unit names <a name="unit-names"></a>
+#### Methods expressing units of time should prefer non-abbreviated shorthand for unit names <a name="time-abbreviations"></a>
 
 ```java {.bad}
 public void setIntervalNs(long intervalNs);
@@ -512,6 +513,22 @@ public void setIntervalNanos(long intervalNanos);
 
 public void setTimeoutMicros(long timeoutMicros);
 ```
+
+#### Annotate `long` time arguments <a name="time-annotations"></a>
+
+The platform includes several annotations to provide stronger typing for
+`long`-type time units:
+
+*   `@CurrentTimeMillisLong`: Value is a non-negative timestamp measured as the
+    number of milliseconds since `1970-01-01T00:00:00Z`, e.g. in the
+    `System.currentTimeMillis()` time base.
+*   `@CurrentTimeSecondsLong`: Value is a non-negative timestamp measured as the
+    number of seconds since `1970-01-01T00:00:00Z`.
+*   `@DurationMillisLong`: Value is a non-negative duration in milliseconds.
+*   `@ElapsedRealtimeLong`: Value is a non-negative timestamp in the
+    `SystemClock#elapsedRealtime()` time base.
+*   `@UptimeMillisLong`: Value is a non-negative timestamp in the
+    `SystemClock#uptimeMillis()` time base.
 
 ### Units of measurement <a name="measurement"></a>
 
