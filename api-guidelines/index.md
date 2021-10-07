@@ -2607,6 +2607,28 @@ APIs.
 Tests for hard-removed APIs **must** be removed since they will no longer
 compile otherwise.
 
+### Discouraging {.numbered}
+
+The `@Discouraged` annotation is used to indicate that an API is not recommended
+in most (>95%) cases. Discouraged APIs differ from deprecated APIs in that there
+exists a narrow critical use case that prevents deprecation. When marking an API
+as discouraged, an explanation and an alternative solution must be provided.
+
+```java {.good}
+@Discouraged(message = "Use of this function is discouraged because resource
+                        reflection makes it harder to perform build
+                        optimizations and compile-time verification of code. It
+                        is much more efficient to retrieve resources by
+                        identifier (e.g. `R.foo.bar`) than by name (e.g.
+                        `getIdentifier()`)")
+public int getIdentifier(String name, String defType, String defPackage) {
+    return mResourcesImpl.getIdentifier(name, defType, defPackage);
+}
+```
+
+New APIs **should not** be added as discouraged. Currently, only the Performance
+team can discourage an API.
+
 ### Changing behavior of existing APIs <a name="evolution-behavior"></a>
 
 In some cases it can be desirable to change the implementation behavior of an
