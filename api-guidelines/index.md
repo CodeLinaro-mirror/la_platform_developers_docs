@@ -482,15 +482,26 @@ timeout value.
 “time” with a type of `java.time.Instant` is appropriate when referring to
 a specific point in time, not a duration.
 
-#### Methods expressing durations or time as a primitive should be named with their time unit, and use `long` <a name="time-long-units"></a>
+#### Methods expressing durations or time as a primitive should be named with their time unit, and use `long` <a name="long-durations"></a>
 
-Methods accepting or returning durations as a primitive should suffix the
-method name with the associated time units (e.g. `Millis`, `Nanos`, `Seconds`)
-to reserve the undecorated name for use with `java.time.Duration`.
-See [Time](#java-time-types).
+Methods accepting or returning durations as a primitive should suffix the method
+name with the associated time units (e.g. `Millis`, `Nanos`, `Seconds`) to
+reserve the undecorated name for use with `java.time.Duration`. See
+[Time](#java-time-types).
 
-Primitive time parameters or return values should use `long`, not `int`, and
-should be annotated with `@DurationMillisLong` where applicable.
+Methods should also be annotated apporiately with their unit and time base:
+
+-   `@CurrentTimeMillisLong`: Value is a non-negative timestamp measured as the
+    number of milliseconds since 1970-01-01T00:00:00Z.
+-   `@CurrentTimeSecondsLong`: Value is a non-negative timestamp measured as the
+    number of seconds since 1970-01-01T00:00:00Z.
+-   `@DurationMillisLong`: Value is a non-negative duration in milliseconds.
+-   `@ElapsedRealtimeLong`: Value is a non-negative timestamp in the
+    `SystemClock.elapsedRealtime()` time base.
+-   `@UptimeMillisLong`: Value is a non-negative timestamp in
+    the`SystemClock.uptimeMillis()` time base.
+
+Primitive time parameters or return values should use `long`, not `int`.
 
 ```java {.bad}
 ValueAnimator.setDuration(@DurationMillisLong long);
@@ -795,19 +806,46 @@ Instead, perform any required locking against an internal, private object.
 
 ### Use `is` prefix for boolean accessor methods <a name="boolean-methods"></a>
 
-This is the standard naming convention for boolean methods and variables in
-Java.
+This is the standard naming convention for boolean methods and fields in Java.
+Generally, boolean method and variable names should be written as questions that
+are answered by the return value.
 
-Setter methods must have the _set_ prefix, as in:
+Java boolean accessor methods should follow a `set`/`is` naming scheme and
+fields should prefer `is`, as in:
 
 ```java {.good}
 // Visibility is a direct property. The object "is" visible:
 void setVisible(boolean visible);
 boolean isVisible();
+
+// Factory reset protection is an indirect property.
+void setFactoryResetProtectionEnabled(boolean enabled);
+boolean isFactoryResetProtectionEnabled();
+
+final boolean isAvailable;
 ```
 
-In cases where the boolean describes inclusion or ownership of a property, use
-_has_ rather than _is_:
+Using `set`/`is` for Java accessor methods or `is` for Java fields will allow
+them to be used as properties from Kotlin:
+
+```kotlin
+obj.isVisible = true
+obj.isFactoryResetProtectionEnabled = false
+if (!obj.isAvailable) return
+```
+
+Properties and accessor methods should generally use positive naming, e.g.
+`Enabled` rather than `Disabled`. Using negative terminology inverts the meaning
+of `true` and `false` and makes it more difficult to reason about behavior.
+
+```java {.bad}
+// Passing false here is a double-negative.
+void setFactoryResetProtectionDisabled(boolean disabled);
+```
+
+In cases where the boolean describes inclusion or ownership of a property, you
+may use _has_ rather than _is_; however, this will _not_ work with Kotlin
+property syntax:
 
 ```java {.good}
 // Transient state is an indirect property used to track state
@@ -833,8 +871,8 @@ void setShouldFitWidth(boolean shouldFitWidth);
 boolean shouldFitWidth();
 ```
 
-As a last resort, methods that toggle behaviors or features may use the _is_
-prefix and _Enabled_ suffix:
+Methods that toggle behaviors or features may use the _is_ prefix and _Enabled_
+suffix:
 
 ```java {.good}
 // "Enabled" describes the availability of a property, and is
