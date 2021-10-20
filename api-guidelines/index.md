@@ -2022,7 +2022,7 @@ consider simply using a `Bundle` instead.
 
 Parcelable inflation is exposed through CREATOR, not raw constructors. If a
 class implements `Parcelable`, then its `CREATOR` field must also public API and
-the class constructor must be private.
+the class constructor taking a `Parcel` argument must be private.
 
 ### Use `CharSequence` for UI strings <a name="charsequence-ui-string"></a>
 
