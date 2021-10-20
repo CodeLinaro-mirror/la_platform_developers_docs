@@ -91,22 +91,21 @@ Use a base class that expresses appropriate constraints for the API. For
 example, an API whose collection must be ordered should use `List` and an API
 whose collection must consist of unique elements should use `Set`.
 
+In Kotlin, prefer immutable collections. See
+[Collection mutability](#methods-collections-mutability) for more details.
+
 ### Abstract classes versus interfaces <a name="classes-interfaces"></a>
 
 Java 8 adds support for default interface methods, which allows API designers to
-add methods to interfaces while maintaining binary compatibility.
+add methods to interfaces while maintaining binary compatibility. Platform code
+and all Jetpack libraries should target Java 8 or later.
 
-For **libraries targeting Java 7 or earlier**, API designers *should* prefer
-abstract classes in cases where multiple inheritance is not required and
-flexibility to add methods in later versions is desirable, ex. callbacks.
-Interfaces may still be used in cases where flexibility is not required, ex.
-single-method listeners.
+In cases where the default implementation is stateless, API designers *should*
+prefer interfaces over abstract classes -- that is, default interface methods
+can be implemented as calls to other interface methods.
 
-For **platform code and libraries targeting Java 8 or later**, API designers
-*should* prefer interfaces in cases where the default implementation is
-stateless -- that is, default interface methods can be implemented as calls to
-other interface methods. Abstract classes *must* be used in cases where a
-constructor or internal state is required by the default implementation.
+In cases where a constructor or internal state is required by the default
+implementation, abstract classes *must* be used.
 
 In both cases, API designers may choose to leave a single method abstract to
 simplify usage as a lambda.
@@ -210,7 +209,7 @@ These rules are about public fields on classes.
 
 ### Do not expose raw fields <a name="avoid-raw-fields"></a>
 
-In general, don't expose fields directly. Fields should be private and
+Java classes should not expose fields directly. Fields should be private and
 accessible only via public getters and setters regardless of whether these
 fields are final or non-final.
 
@@ -218,6 +217,8 @@ Rare exceptions include simple data structures where there will never be a need
 to enhance the functionality of specifying or retrieving a field. In such cases,
 the fields should be named using standard variable naming conventions, ex.
 `Point.x` and `Point.y`.
+
+Kotlin classes may expose properties.
 
 ### Exposed fields should be marked final <a name="mutable-bare-field"></a>
 
@@ -228,6 +229,10 @@ a field is exposed as a public field, mark that field `final`.
 ### Internal fields should not be exposed <a name="internal-fields"></a>
 
 Do not reference internal field names in public API.
+
+```java {.bad}
+public int mFlags;
+```
 
 ### Use `public` instead of `protected` <a name="public-fields"></a>
 
@@ -252,7 +257,10 @@ public static final int FLAG_PRIVATE = 1 << 2;
 public static final int FLAG_PRESENTATION = 1 << 3;
 ```
 
-### static final constants should use all-cap, underscore-separated naming convention <a name="constant-naming"></a>
+See [`@IntDef` for bitmask flags](#annotations-intdef-bitmask) for more
+information on defining public flag constants.
+
+### `static final` constants should use all-cap, underscore-separated naming convention <a name="constant-naming"></a>
 
 All words in the constant should be capitalized and multiple words should be
 separated by `_`. For example:
@@ -450,11 +458,14 @@ names, return types, and access specifiers.
 
 #### Prefer `java.time.*` types where possible <a name="time-types"></a>
 
-`java.time.Duration`, `java.time.Instant` and many other `java.time.*` types
-are available on all platform versions through
-[desugaring](https://developer.android.com/studio/write/java8-support-table)
-and should be preferred when expressing time in API paramters or
-return values.
+`java.time.Duration`, `java.time.Instant` and many other `java.time.*` types are
+available on all platform versions through
+[desugaring](https://developer.android.com/studio/write/java8-support-table) and
+should be preferred when expressing time in API parameters or return values.
+
+Libraries targeting SDK < 26 *must not* use `java.time.*` until the AAR format
+supports advertising core library desugaring requirements (see
+[b/203113147](https://issuetracker.google.com/203113147)).
 
 Prefer exposing only variants of an API that accept or return
 `java.time.Duration` or `java.time.Instant` and omit primitive variants
@@ -616,6 +627,19 @@ public void setFlags(int flags, int mask);
 
 ### Builders <a name="builders"></a>
 
+The Builder pattern is recommended for creating complex Java objects, and is
+commonly used in Android for cases where:
+
+-   The resulting object's properties should be immutable
+-   There are a large number of required properties, e.g. many constructor
+    arguments
+-   There is a complex relationship between properties at construction time,
+    e.g. a verification step is required. Note that this level of complexity
+    often indicates problems with the API's usability.
+
+In most cases, Kotlin classes should prefer constructors with default arguments
+over Builders.
+
 #### Builder classes _must_ return the builder <a name="builders-return-builder"></a>
 
 Builder classes must enable method chaining by returning the Builder object
@@ -644,8 +668,8 @@ public class Tone {
 
 #### Builder classes _must_ be created through a constructor <a name="builder-constructor"></a>
 
-To ensure consitent Builder creation through Android API surface, all the
-builders _must_ be created through a constructor and not a static creator
+To ensure consistent Builder creation through Android API surface, all the
+builders *must* be created through a constructor and not a static creator
 method.
 
 ```java {.bad}
@@ -804,6 +828,20 @@ class starts using it for locking purposes.
 
 Instead, perform any required locking against an internal, private object.
 
+```java {.bad}
+public synchronized void doThing() { ... }
+```
+
+```java {.good}
+private Object mThingLock = new Object();
+
+public void doThing() {
+  synchronized (mThingLock) {
+    ...
+  }
+}
+```
+
 ### Use `is` prefix for boolean accessor methods <a name="boolean-methods"></a>
 
 This is the standard naming convention for boolean methods and fields in Java.
@@ -923,7 +961,7 @@ var shouldFitWidth: Boolean
 See [Use `@IntDef` for bitmask flags](#annotations-intdef-bitmask) for API
 guidelines regarding defining bitmask flags.
 
-#### Setters
+#### Setters <a name="bitmask-accessors-setters"></a>
 
 Two setter methods should be provided: one that takes a full bitstring and
 overwrites all existing flags and another that takes a custom bitmask to allow
@@ -968,7 +1006,7 @@ public void setScrollIndicators(@ScrollIndicators int indicators);
 public void setScrollIndicators(@ScrollIndicators int indicators, @ScrollIndicators int mask);
 ```
 
-#### Getters
+#### Getters <a name="bitmask-accessors-getters"></a>
 
 One getter should be provided to obtain the full bitmask.
 
@@ -1003,9 +1041,9 @@ calling an API -- it only makes it slightly more obnoxious.
 
 If you override one, you must override the other.
 
-### Implement `toString` for data classes <a name="toString"></a>
+### Implement `toString()` for data classes <a name="toString"></a>
 
-Data classes are encouraged to override `toString`, to help developers debug
+Data classes are encouraged to override `toString()`, to help developers debug
 their code.
 
 #### Document whether the output is for program behavior or debugging <a name="tostring-document-debug"></a>
@@ -1105,9 +1143,13 @@ incorrect values (for example, passing an arbitrary `int` when the framework
 requires one of a specific set of constant values). Use any and all of the
 following annotations when appropriate:
 
-#### Nullability {#annotations-nullability}
+#### Nullability <a name="annotations-nullability"></a>
 
-**@Nullable**: Indicates that a given return value, parameter, or field can be
+Explicit nullabilty annotations are required for Java APIs, but the concept of
+nullability is part of the Kotlin language and nullability annotations should
+never be used in Kotlin APIs.
+
+**`@Nullable`**: Indicates that a given return value, parameter, or field can be
 null:
 
 ```java {.good}
@@ -1117,11 +1159,11 @@ public String getName()
 public void setName(@Nullable String name)
 ```
 
-**@NonNull**: Indicates that a given return value, parameter, or field _cannot_
-be null. Marking things as `@Nullable` is relatively new to Android, so most of
-Android's API methods are not consistently documented. Therefore we have a
-tri-state of "unknown, `@Nullable`, `@NonNull`" which is why `@NonNull` is part
-of the API guidelines.:
+**`@NonNull`**: Indicates that a given return value, parameter, or field
+*cannot* be null. Marking things as `@Nullable` is relatively new to Android, so
+most of Android's API methods are not consistently documented. Therefore we have
+a tri-state of "unknown, `@Nullable`, `@NonNull`" which is why `@NonNull` is
+part of the API guidelines.:
 
 ```java {.good}
 @NonNull
@@ -1130,24 +1172,13 @@ public String getName()
 public void setName(@NonNull String name)
 ```
 
-Users of IntelliJ will want to set up their IDE to understand these annotations
-(for code-completion and error checking purposes). To do this:
-
-*   Open Preferences...
-*   Search for “Nullable problems”
-*   Select the highlighted item (under “Probable bugs”)
-*   Click the “Configure annotations...” button
-*   Add the item “android.annotation.Nullable” to the top (Nullable) section
-*   Add the item “android.annotation.NonNull” to the bottom (NotNull) section
-
 **Existing “not really nullable” methods:** Existing methods in the API without
-a declared `@Nullable` annotation if the method can return null under specific,
-obvious circumstances to the developer (e.g. `findViewById()`) should be
-annotated `@Nullable` once we have migration tools in place, and companion
-`@NotNull requireFoo()` methods that throw `IllegalStateException` should be
-added for developers who do not want to null check.
+a declared `@Nullable` annotation may be annotated `@Nullable` if the method can
+return `null` under specific, obvious circumstances (e.g. `findViewById()`).
+Companion `@NotNull requireFoo()` methods that throw `IllegalArgumentException`
+should be added for developers who do not want to null check.
 
-#### Resources {#annotations-resources}
+#### Resources <a name="annotations-resources"></a>
 
 **Resource identifiers**: Integer parameters that denote ids for specific
 resources should be annotated with the appropriate resource-type definition.
@@ -1159,7 +1190,7 @@ example:
 public void setTitle(@StringRes int resId)
 ```
 
-#### `@IntDef` for constant sets {#annotations-intdef}
+#### `@IntDef` for constant sets <a name="annotations-intdef"></a>
 
 **Magic constants**: `String` and `int` parameters that are meant to receive one
 of a finite set of possible values denoted by public constants should be
@@ -1189,7 +1220,7 @@ public void setNavigationMode(@NavigationMode int mode);
 Notice that the constants must be defined in the class that will use them, not
 in a subclass or interface.
 
-#### `@IntDef` for bitmask flags {#annotations-intdef-bitmask}
+#### `@IntDef` for bitmask flags <a name="annotations-intdef-bitmask"></a>
 
 The annotation can also specify that the constants are flags, and can be
 combined with &amp; and I:
@@ -1205,7 +1236,7 @@ combined with &amp; and I:
 public @interface DisplayOptions {}
 ```
 
-#### `@StringDef` for string constant sets {#annotations-stringdef}
+#### `@StringDef` for string constant sets <a name="annotations-stringdef"></a>
 
 There is also the `@StringDef` annotation, which is exactly like `@IntDef`
 above, but for `String` constants. You can include multiple “prefix” values
@@ -1219,7 +1250,7 @@ the framework has internal annotations that you should use directly. The article
 is intended for external developers that would be using the support library
 version of annotations instead).
 
-#### `@SdkConstant` for SDK constants {#annotations-sdkconstant}
+#### `@SdkConstant` for SDK constants <a name="annotations-sdkconstant"></a>
 
 **@SdkConstant** Annotate public fields when they are one of these `SdkConstant`
 values: `ACTIVITY_INTENT_ACTION`, `BROADCAST_INTENT_ACTION`, `SERVICE_ACTION`,
@@ -1230,9 +1261,9 @@ values: `ACTIVITY_INTENT_ACTION`, `BROADCAST_INTENT_ACTION`, `SERVICE_ACTION`,
 public static final String ACTION_CALL = "android.intent.action.CALL";
 ```
 
-### Annotate all non-primitive arguments and return types with nullability <a name="nullability"></a>
+### Annotate all non-primitive Java arguments and return types with nullability <a name="nullability"></a>
 
-Android APIs that do not have default nullability states interact poorly with
+Java APIs that do not have default nullability states interact poorly with
 Kotlin and static analysis tooling, unless explicitly annotated with `@NonNull`
 or `@Nullable`.
 
@@ -1290,7 +1321,7 @@ public void setTitleItem(@NonNull IconCompat icon, @ImageMode mode, boolean isLo
 public void clearTitleItem()
 ```
 
-### Prefer non-`Nullable` (e.g. `@NonNull`) return types where possible <a name="prefer-nonnull-return"></a>
+### Prefer non-`Nullable` (e.g. `@NonNull`) return types for containers <a name="prefer-nonnull-return"></a>
 
 For container types -- `Bundle`s, `Collection`s, etc. -- return an empty (and
 immutable, where applicable) container. For objects,
@@ -1428,7 +1459,7 @@ public Set<PermissionInfo> getGrantedPermissions() {
 }
 ```
 
-#### Explicitly mutable return types
+#### Explicitly mutable return types <a name="methods-collections-mutability-return"></a>
 
 APIs that return collections should ideally not modify the returned collection
 object after returning. If the returned collection must change or be reused in
@@ -1468,7 +1499,7 @@ public void setFeatures(Feature... features) { ... }
 setFeatures(Features.A, Features.B, Features.C);
 ```
 
-#### Defensive copies
+#### Defensive copies <a name="methods-vararg-copies"></a>
 
 Both Java and Kotlin implementations of `vararg` parameters compile to the same
 array-backed bytecode and as a result may be called from Java code with a
