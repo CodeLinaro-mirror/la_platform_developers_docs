@@ -1245,6 +1245,23 @@ parameters via
 [`Objects.requireNonNull()`](https://developer.android.com/reference/java/util/Objects.html#requireNonNull\(T,%20java.lang.String\))
 and throw a `NullPointerException` when the parameters are null.
 
+### Ensure overrides have compatible nullability <a name="annotations-nullability-overrides"></a>
+
+To ensure API compatibility, the nullability of overrides should be compatible
+with the current nullability of the parent. The table below represents the
+compatibility expectations. Plainly, overrides should only be as restrictive or
+more restrictive than the element they override.
+
+type         | parent      | child
+------------ | ----------- | -----------------------
+return type  | unannotated | unannotated \| non-null
+return type  | nullable    | nullable \| non-null
+return type  | non-null    | non-null
+             |             |
+fun argument | unannotated | unannotated \| nullable
+fun argument | nullable    | nullable
+fun argument | non-null    | nullable \| non-null
+
 ### Prefer non-Nullable (e.g. `@NonNull`) arguments where possible <a name="prefer-nonnull-arguments"></a>
 
 When methods are overloaded, prefer that all arguments are non-`null`.
