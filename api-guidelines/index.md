@@ -1324,7 +1324,9 @@ public void clearTitleItem()
 ### Prefer non-`Nullable` (e.g. `@NonNull`) return types for containers <a name="prefer-nonnull-return"></a>
 
 For container types -- `Bundle`s, `Collection`s, etc. -- return an empty (and
-immutable, where applicable) container. For objects,
+immutable, where applicable) container. In cases where `null` would be used to
+distinguish availability of a container, consider providing a separate `boolean`
+method.
 
 ```java {.good}
 @NonNull
