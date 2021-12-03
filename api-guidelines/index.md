@@ -1752,19 +1752,12 @@ unregisterThing(Thing)
 
 ### Multiple-method callback objects <a name="multi-method-callbacks"></a>
 
-In cases where Java 8 `default` methods are supported, callback classes may be
-defined as `interface`s; otherwise, the callback should be an `abstract class`.
-In all cases, the class should have a generic name signifying the overall
-purpose of the callbacks but not naming one of them in particular.
+Now that all the APIs can assume Java 8's `default` interface methods,
+multiple-method callbacks can always be
+an `interface`. (Previously, this guideline asked to use `abstract class`
+instead in situations where jave 8 wasn't supported.)
 
 ```java {.good}
-// Java 7
-public abstract class FooCallback {
-  public abstract void onFooStarted();
-  public abstract void onFooStopped();
-}
-
-// Java 8 with defaults
 public interface MostlyOptionalCallback {
   void onImportantAction();
   default void onOptionalInformation() {
