@@ -640,8 +640,9 @@ over Builders.
 #### Builder classes _must_ return the builder <a name="builders-return-builder"></a>
 
 Builder classes must enable method chaining by returning the Builder object
-(e.g. `this`) from every method. Additional built objects should be passed as
-arguments -- do not return a different object’s builder. For example:
+(e.g. `this`) from every method except `build()`. Additional built objects
+should be passed as arguments -- do not return a different object’s builder. For
+example:
 
 ```java {.bad}
 public static class Builder {
