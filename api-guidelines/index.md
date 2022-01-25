@@ -194,10 +194,10 @@ public final class Log {
 Singleton classes must have private constructors and only be acquired through
 static `getInstance()` methods.
 
-### Classes that release resources should implement `AutoClosable` <a name="autocloseable"></a>
+### Classes that release resources should implement `AutoCloseable` <a name="autocloseable"></a>
 
 Classes that release resources through `close`, `release`, `destroy` or similar
-methods should implement `java.lang.AutoClosable` to allow developers to
+methods should implement `java.lang.AutoCloseable` to allow developers to
 automatically clean up these resources when using a `try-with-resources` block.
 
 ## Fields [F] <a name="fields"></a>
