@@ -120,9 +120,6 @@ public interface AnimationEndCallback {
 }
 ```
 
-@see
-[Use Listener for single-method interfaces only, Callback otherwise](#callbacks-listener)
-
 ### Class names should reflect what they extend <a name="classes-subclass-naming"></a>
 
 For example, classes which extend `Service` should be named `FooService` for
@@ -643,8 +640,9 @@ over Builders.
 #### Builder classes _must_ return the builder <a name="builders-return-builder"></a>
 
 Builder classes must enable method chaining by returning the Builder object
-(e.g. `this`) from every method. Additional built objects should be passed as
-arguments -- do not return a different object’s builder. For example:
+(e.g. `this`) from every method except `build()`. Additional built objects
+should be passed as arguments -- do not return a different object’s builder. For
+example:
 
 ```java {.bad}
 public static class Builder {
@@ -1597,54 +1595,66 @@ instead of `java.lang.IllegalArgumentException` or
 These are the rules around the classes and methods used for listener/callback
 mechanisms.
 
-### Use Listener for single-method interfaces, Callback otherwise <a name="callbacks-listener"></a>
+### Callback class names should be singular <a name="callback-class-singular"></a>
 
-Use `Listener` when there is a single callback method and there will never be
-any others. It should be an interface whose name is the same as the callback
-method plus `Listener`.
+Use `MyObjectCallback` instead of `MyObjectCallbacks`.
 
-```java {.good}
-public interface OnFooListener {
-  void onFoo();
-}
+### Callback method names should be of the format `on<Something>` <a name="callback-method-naming"></a>
+
+`onFooEvent` signifies that `FooEvent` is happening and that the callback should
+act in response.
+
+### Past vs. present tense should describe timing behavior <a name="callback-tense"></a>
+
+Callback methods regarding events should be named to indicate whether the
+event has already happened or is in the process of happening.
+
+For example, if the method is called after a click action has been performed:
+
+```java
+public void onClicked()
 ```
 
-Methods involving listeners should specify the whole name.
+However, if the method is responsible for performing the click action:
 
-```java {.good}
-public void setOnFooListener(@Nullable OnFooListener listener)
+```java
+public boolean onClick()
 ```
 
-Use `Callback` when there are multiple callback methods, when there are
-associated constants, when it is desirable to provide default behavior, or when
-the callback could plausibly grow to add new methods or overloads.
+### Registering/unregistering callbacks <a name="registering-unregistering-callbacks"></a>
 
-In cases where Java 8 `default` methods are supported, callback classes may be
-defined as `interface`s; otherwise, the callback should be an `abstract class`.
-In all cases, the class should have a generic name signifying the overall
-purpose of the callbacks but not naming one of them in particular.
+When a listener or callback can be added or removed from an object, the
+associated methods should be named add/remove OR register/unregister.
+Be consistent with the existing convention used by the class or by other classes
+in the same package. When no such precedent exists, prefer add/remove.
 
-```java {.good}
-// Java 7
-public abstract class FooCallback {
-  public abstract void onFooStarted();
-  public abstract void onFooStopped();
-}
-
-// Java 8 with defaults
-public interface MostlyOptionalCallback {
-  void onImportantAction();
-  default void onOptionalInformation() {
-    // Empty stub, this method is optional.
-  }
-}
-```
-
-Methods involving callbacks should specify the whole name.
+Methods involving registering or unregistering callbacks should specify the
+whole name of the callback type.
 
 ```java {.good}
-public void registerFooCallback(@NonNull FooCallback callback)
+public void addFooCallback(@NonNull FooCallback callback);
+public void removeFooCallback(@NonNull FooCallback callback);
 ```
+
+```java {.good}
+public void registerFooCallback(@NonNull FooCallback callback);
+public void unregisterFooCallback(@NonNull FooCallback callback);
+```
+
+#### Avoid getters for callbacks <a name="avoid-callback-getters"></a>
+
+Do not add `getFooCallback()` methods. This is a tempting escape hatch for cases
+where developers may want to chain an existing callback together with their own
+replacement, but it is brittle and makes the current state difficult to reason
+about for component developers. For example,
+
+*   Developer A calls `setFooCallback(a)`
+*   Developer B calls `setFooCallback(new B(getFooCallback()))`
+*   Developer A wishes to remove its callback `a` and has no way to do so
+    without knowledge of `B`’s type, and `B` having been built to allow such
+    modifications of its wrapped callback.
+
+### Accept Executors to control callback dispatch <a name="provide-executor"></a>
 
 When registering callbacks that have no explicit threading expectations (pretty
 much anywhere outside the UI toolkit), it is strongly encouraged to include an
@@ -1741,61 +1751,20 @@ should have a matching
 unregisterThing(Thing)
 ```
 
-### `register`/`unregister` callback, `add`/`remove` listener <a name="callbacks-accessors"></a>
+### Multiple-method callback objects <a name="multi-method-callbacks"></a>
 
-Callback objects should be added via a `register` method and removed via an
-`unregister` method. Listener objects should be added via an `add` method and
-removed via a `remove` method.
-
-For example:
+Now that all the APIs can assume Java 8's `default` interface methods,
+multiple-method callbacks can always be
+an `interface`. (Previously, this guideline asked to use `abstract class`
+instead in situations where jave 8 wasn't supported.)
 
 ```java {.good}
-public void registerFooCallback(
-    @NonNull @CallbackExecutor Executor executor,
-    @NonNull FooCallback callback)
-public void unregisterFooCallback()
-
-public void addOnDoThingListener(@NonNull @CallbackExecutor Executor executor,
-    @NonNull OnDoThingListener)
-public void removeOnDoThingListener(@NonNull OnDoThingListener)
-
-// For cases supporting only a single callback
-public void setFooCallback(@NonNull @CallbackExecutor Executor executor,
-    @NonNull FooCallback callback)
-public void clearFooCallback()
-
-// For cases supporting only a single listener
-public void setOnDoThingListener(@NonNull @CallbackExecutor Executor executor,
-    @NonNull OnDoThingListener)
-public void clearOnDoThingListener()
-```
-
-Do not add `getFooListener()` methods. This is a tempting escape hatch for cases
-where developers may want to chain an existing listener together with their own
-replacement, but it is brittle and makes the current state difficult to reason
-about for component developers. For example,
-
-*   Developer A calls `setFooListener(a)`
-*   Developer B calls `setFooListener(new B(getFooListener()))`
-*   Developer A wishes to remove its listener `a` and has no way to do so
-    without knowledge of `B`’s type, and `B` having been built to allow such
-    modifications of its wrapped listener.
-
-### Use language consistent with behavior <a name="callbacks-naming"></a>
-
-Callback methods regarding actions should be named consistent to whether the
-action has been performed yet.
-
-For example, if the method is called after a click action has been performed:
-
-```java
-public void onClicked()
-```
-
-However, if the method is responsible for performing the click action:
-
-```java
-public boolean onClick()
+public interface MostlyOptionalCallback {
+  void onImportantAction();
+  default void onOptionalInformation() {
+    // Empty stub, this method is optional.
+  }
+}
 ```
 
 ### Prefer functional interfaces over creating new single abstract method (SAM) types <a name="callbacks-sam"></a>
@@ -1832,16 +1801,6 @@ public void schedule(Runnable runnable)
 
 public void schedule(int delay, Runnable runnable)
 ```
-
-### Callback class names should be singular <a name="callback-class-singular"></a>
-
-Use `MyObjectCallback` instead of `MyObjectCallbacks`.
-
-### Name should end with Callback and not Observer <a name="observer-should-be-callback"></a>
-
-Use `MyObjectCallback` instead of `MyObjectObserver`.
-
-### Callback method names should be of the format `on<Something>` <a name="callback-method-naming"></a>
 
 ## Docs [D] <a name="docs"></a>
 
