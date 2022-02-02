@@ -133,6 +133,26 @@ public class IntentHelper extends Service {}
 public class IntentService extends Service {}
 ```
 
+#### Generic suffixes (`Helper`, `Util`, etc.) <a name="classes-generic-naming"></a>
+
+Avoid using generic class name suffixes like `Helper` and `Util` for collections
+of utility methods. Instead, put the methods directly in the associated classes
+or into Kotlin extension functions.
+
+In cases where methods are bridging multiple classes, give the containing class
+a meaningful name that explains what it does.
+
+In *very* limited cases, using the `Helper` suffix may be appropriate:
+
+-   Used for composition of default behavior
+-   May involve delegation of existing behavior to new classes
+-   May require persisted state
+-   Typically involves `View`
+
+For example, if backporting tooltips requires persisting state associated with a
+`View` and calling several methods on the `View` to install the backport,
+`TooltipHelper` would be an acceptable class name.
+
 ### Do not use `CompletableFuture` or `Future` <a name="bad-future"></a>
 
 `java.util.concurrent.CompletableFuture` has a large API surface that permits
