@@ -710,7 +710,7 @@ public class Tone {
 
 Optional, e.g. `@Nullable`, arguments should be moved to setter methods. The
 Builder constructor should throw an `NullPointerException` (consider using
-`Preconditions.checkNotNull`) if any required arguments are not specified.
+`Objects.requireNonNull`) if any required arguments are not specified.
 
 #### Builder class _should_ be a final static inner class of their built type <a name="builders-static-inner"></a>
 
