@@ -2557,6 +2557,75 @@ summary.
 <attr name="canRequestEnhancedWebAccessibility" format="boolean" />
 ```
 
+#### When is it appropriate to deprecate an API? <a name="evolution-deprecation-appropriate"></a>
+
+Deprecations are most useful for discouraging adoption of an API in _new code_.
+
+We also require that APIs are marked as `@deprecated` before they are
+[`@removed`](#evolution-soft-removal), but this does not provide strong
+motivation for developers to migrate away from an API they are already using.
+
+Before deprecating an API, consider the impact on developers. The effects of
+deprecating an API include:
+
+- `javac` will emit a warning during compilation
+  - Deprecation warnings cannot be suppressed globally or baselined, so
+    developers using `-Werror` will need to individually fix or suppress
+    _every_ usage of a deprecated API before they can update their compile SDK
+    version
+  - Deprecation warnings on imports of deprecated classes cannot be suppressed,
+    so developers will need to inline the fully-qualified classname for _every_
+    usage of a deprecated class before they can update their compile SDK
+    version
+- Documentation on d.android.com will show a deprecation notice
+- IDEs like Android Studio will show a warning at the API usage site
+- IDEs _may_ down-rank or hide the API from auto-complete
+
+As a result, deprecating an API may discourage the developers who are the most
+concerned about code health -- those using `-Werror` -- from adopting new SDKs.
+At the other end of the spectrum, developers who are not concerned about
+warnings in their existing code are likely to ignore deprecations altogether.
+
+Both of these cases are made worse when an SDK introduces a large number of
+deprecations.
+
+For this reason, we recommend deprecating APIs only in cases where:
+
+1.  The API will be `@removed` in a future release
+1.  Usage of the API leads to incorrect or undefined behavior that cannot be
+    fixed without breaking compatibility
+
+When an API is deprecated and replaced with a new API, we _strongly recommend_
+that a corresponding compatibility API be added to a Jetpack library like
+`androidx.core` to simplify supporting both old and new devices.
+
+We *do not* recommend deprecating APIs that are working as intended and will
+continue to work in future releases.
+
+```java {.bad}
+/**
+ * ...
+ * @deprecated Use {@link #doThing(int, Bundle)} instead.
+ */
+@Deprecated
+public void doThing(int action) {
+  ...
+}
+
+public void doThing(int action, @Nullable Bundle extras) {
+  ...
+}
+```
+
+```java {.good}
+/**
+ * ...
+ * @deprecated No longer displayed in the status bar as of API 21.
+ */
+@Deprecated
+public RemoteViews tickerView;
+```
+
 #### Changes to deprecated APIs <a name="evolution-deprecation-changes"></a>
 
 The behavior of deprecated APIs **must** be maintained, which means test
