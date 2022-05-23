@@ -39,6 +39,42 @@ than in the ideal rules laid out herein.
 The rules are a work in progress and will be added to in the future as other
 patterns emerge from future API reviews.
 
+## API Basics <a name="basics"></a>
+
+This category pertains to the core aspects of an Android API.
+
+### All APIs must be implemented <a name="basics-implemented"></a>
+
+Irrespective of an API's audience (Public, @SystemApi, etc), all API surfaces
+must be implemented when merged or exposed as API. Merging API stubs with
+implementation to come at a later date would be a violation of this guideline.
+
+Unimplemented API surfaces have multiple issues:
+
+-   There is no guarantee that a proper or complete surface has been exposed.
+    Until an API is tested or used by clients, there is no way to verify a
+    client has the appropriate APIs to be able to use the feature.
+-   APIs without implementation cannot be tested in Developer Previews.
+-   APIs without implementation cannot be tested in CTS.
+-   By definition, APIs without implementation are not IC complete.
+
+### All APIs must be tested <a name="basics-tested"></a>
+
+This is in line with CTS requirements and implementation expectation.
+
+Testing API surfaces provides a base guarantee that the API surface is usable
+and we've exposed all the necessary aspects.  Testing for existence is not
+sufficient; the API functionality itself must be tested.
+
+You should be able to answer the question of "How will a developer test your
+API?"
+
+### All APIs must be documented <a name="basics-documented"></a>
+
+Documentation is a key part of API usability. While the syntax of an API surface
+may seem obvious, any new clients will not understand the semantics, behavior,
+or context behind the API.
+
 ## Coding style [S] <a name="style"></a>
 
 This category pertains to the general coding style that developers should use,
@@ -485,9 +521,9 @@ supports advertising core library desugaring requirements (see
 [b/203113147](https://issuetracker.google.com/203113147)).
 
 Prefer exposing only variants of an API that accept or return
-`java.time.Duration` or `java.time.Instant` and omit primitive variants
-with the same functionality unless the API domain is one where object allocation
-in intended usage patterns would have a prohibitive performance impact.
+`java.time.Duration` or `java.time.Instant` and omit primitive variants with the
+same functionality unless the API domain is one where object allocation in
+intended usage patterns would have a prohibitive performance impact.
 
 #### Methods expressing durations should be named duration <a name="time-durations"></a>
 
@@ -504,11 +540,11 @@ ValueAnimator.setDuration(java.time.Duration);
 
 **Exceptions:**
 
-“timeout” is appropriate when the duration specifically applies to a
-timeout value.
+“timeout” is appropriate when the duration specifically applies to a timeout
+value.
 
-“time” with a type of `java.time.Instant` is appropriate when referring to
-a specific point in time, not a duration.
+“time” with a type of `java.time.Instant` is appropriate when referring to a
+specific point in time, not a duration.
 
 #### Methods expressing durations or time as a primitive should be named with their time unit, and use `long` <a name="long-durations"></a>
 
@@ -571,7 +607,7 @@ The platform includes several annotations to provide stronger typing for
 
 ### Units of measurement <a name="measurement"></a>
 
-For all methods expressing a unit of measurement _other_ than time, prefer
+For all methods expressing a unit of measurement *other* than time, prefer
 CamelCased
 [SI unit prefixes](https://en.wikipedia.org/wiki/International_System_of_Units#Units_and_prefixes).
 
@@ -657,7 +693,7 @@ commonly used in Android for cases where:
 In most cases, Kotlin classes should prefer constructors with default arguments
 over Builders.
 
-#### Builder classes _must_ return the builder <a name="builders-return-builder"></a>
+#### Builder classes *must* return the builder <a name="builders-return-builder"></a>
 
 Builder classes must enable method chaining by returning the Builder object
 (e.g. `this`) from every method except `build()`. Additional built objects
@@ -684,7 +720,7 @@ public class Tone {
 }
 ```
 
-#### Builder classes _must_ be created through a constructor <a name="builder-constructor"></a>
+#### Builder classes *must* be created through a constructor <a name="builder-constructor"></a>
 
 To ensure consistent Builder creation through Android API surface, all the
 builders *must* be created through a constructor and not a static creator
@@ -706,22 +742,22 @@ public class Tone {
 }
 ```
 
-#### All arguments to builder constructors _must_ be required (e.g. `@NonNull`) <a name="builders-nonnull-constructors"></a>
+#### All arguments to builder constructors *must* be required (e.g. `@NonNull`) <a name="builders-nonnull-constructors"></a>
 
 Optional, e.g. `@Nullable`, arguments should be moved to setter methods. The
 Builder constructor should throw an `NullPointerException` (consider using
 `Objects.requireNonNull`) if any required arguments are not specified.
 
-#### Builder class _should_ be a final static inner class of their built type <a name="builders-static-inner"></a>
+#### Builder class *should* be a final static inner class of their built type <a name="builders-static-inner"></a>
 
 For the sake of logical organization within a package, builder classes should
 typically be exposed as final inner classes of their built types, ex.
 `Tone.Builder` rather than `ToneBuilder`.
 
-#### Builders _may_ include a constructor to create a new instance from an existing instance <a name="builders-copy"></a>
+#### Builders *may* include a constructor to create a new instance from an existing instance <a name="builders-copy"></a>
 
-Builders _may_ include a copy constructor to create a new builder instance from
-an existing builder or built object. They _should not_ provide alternative
+Builders *may* include a copy constructor to create a new builder instance from
+an existing builder or built object. They *should not* provide alternative
 methods for creating builder instances from existing builders or build objects.
 
 ```java {.bad}
@@ -759,13 +795,13 @@ public static class Builder {
 #### Builder setters may be provided for mutable properties where setters are available on the build class <a name="builders-mutable-setters"></a>
 
 If your class has mutable properties and needs a `Builder` class, first ask
-yourself whether your class should _actually_ have mutable properties.
+yourself whether your class should *actually* have mutable properties.
 
 Next, if you're certain that you need mutable properties, decide which of the
 following scenarios works better for your expected use case:
 
 1.  The built object should be immediately usable, thus setters *should* be
-    provided for _all_ relevant properties whether mutable or immutable.
+    provided for *all* relevant properties whether mutable or immutable.
 
     ```java {.good}
     map.put(key, new Value.Builder(requiredValue)
@@ -799,7 +835,7 @@ Key k = callSomeMethod(r);
 map.put(k, v);
 ```
 
-#### Builder _should_ not have getters <a name="getter-on-builder"></a>
+#### Builder *should* not have getters <a name="getter-on-builder"></a>
 
 Getter should be on the built object, not the builder.
 
@@ -900,7 +936,7 @@ void setFactoryResetProtectionDisabled(boolean disabled);
 ```
 
 In cases where the boolean describes inclusion or ownership of a property, you
-may use _has_ rather than _is_; however, this will _not_ work with Kotlin
+may use *has* rather than *is*; however, this will *not* work with Kotlin
 property syntax:
 
 ```java {.good}
@@ -911,7 +947,7 @@ void setHasTransientState(boolean hasTransientState);
 boolean hasTransientState();
 ```
 
-Some alternative prefixes that may be more suitable include _can_ and _should_:
+Some alternative prefixes that may be more suitable include *can* and *should*:
 
 ```java {.good}
 // "Can" describes a behavior that the object may provide,
@@ -927,7 +963,7 @@ void setShouldFitWidth(boolean shouldFitWidth);
 boolean shouldFitWidth();
 ```
 
-Methods that toggle behaviors or features may use the _is_ prefix and _Enabled_
+Methods that toggle behaviors or features may use the *is* prefix and *Enabled*
 suffix:
 
 ```java {.good}
@@ -1454,7 +1490,7 @@ Kotlin APIs should prefer immutable (e.g. not `Mutable`) return types for
 collections by default *unless* the API contract specifically requires a mutable
 return type.
 
-Java APIs, however, should prefer _mutable_ return types by default since the
+Java APIs, however, should prefer *mutable* return types by default since the
 Android platform's implementation of Java APIs does not yet provide a convenient
 implementation of immutable collections. The exception to this rule is
 `Collections.empty` return types, which are immutable. In cases where mutability
@@ -1485,8 +1521,8 @@ APIs that return collections should ideally not modify the returned collection
 object after returning. If the returned collection must change or be reused in
 some way, for example, an adapted view of a mutable data set, the precise
 behavior of when the contents of a previously returned collection can change
-must be documented and/or appeal to an appropriate established convention.
-For example:
+must be documented and/or appeal to an appropriate established convention. For
+example:
 
 ```kotlin {.good}
 /**
@@ -1523,7 +1559,7 @@ setFeatures(Features.A, Features.B, Features.C);
 
 Both Java and Kotlin implementations of `vararg` parameters compile to the same
 array-backed bytecode and as a result may be called from Java code with a
-mutable array. API designers are _strongly encouraged_ to create a defensive
+mutable array. API designers are *strongly encouraged* to create a defensive
 shallow copy of the array parameter in cases where it will be persisted to a
 field or anonymous inner class.
 
@@ -1567,7 +1603,7 @@ significant:
 
 Like `.toString()`, a "to" conversion returns a new, independent object. If the
 original object is modified later, the new object will not reflect those
-changes. Similarly, if the _new_ object is modified later, the _old_ object will
+changes. Similarly, if the *new* object is modified later, the *old* object will
 not reflect those changes.
 
 ```kotlin {.good}
@@ -1579,10 +1615,10 @@ fun Foo.toBundle(): Bundle = Bundle().apply {
 #### Use `.asFoo()` when creating a dependent wrapper, decorated object, or cast {.numbered}
 
 Casting in Kotlin is performed using the `as` keyword. It reflects a change in
-_interface_ but not a change in _identity._ When used as a prefix in an
+*interface* but not a change in *identity.* When used as a prefix in an
 extension function, `.asFoo()` decorates the receiver. A mutation in the
 original receiver object will be reflected in the object returned by `asFoo()`.
-A mutation in the new `Foo` object _may_ be reflected in the original object.
+A mutation in the new `Foo` object *may* be reflected in the original object.
 
 ```kotlin {.good}
 fun <T> Flow<T>.asLiveData(): LiveData<T> = liveData {
@@ -1626,8 +1662,8 @@ act in response.
 
 ### Past vs. present tense should describe timing behavior <a name="callback-tense"></a>
 
-Callback methods regarding events should be named to indicate whether the
-event has already happened or is in the process of happening.
+Callback methods regarding events should be named to indicate whether the event
+has already happened or is in the process of happening.
 
 For example, if the method is called after a click action has been performed:
 
@@ -1644,9 +1680,9 @@ public boolean onClick()
 ### Registering/unregistering callbacks <a name="registering-unregistering-callbacks"></a>
 
 When a listener or callback can be added or removed from an object, the
-associated methods should be named add/remove OR register/unregister.
-Be consistent with the existing convention used by the class or by other classes
-in the same package. When no such precedent exists, prefer add/remove.
+associated methods should be named add/remove OR register/unregister. Be
+consistent with the existing convention used by the class or by other classes in
+the same package. When no such precedent exists, prefer add/remove.
 
 Methods involving registering or unregistering callbacks should specify the
 whole name of the callback type.
@@ -1774,9 +1810,9 @@ unregisterThing(Thing)
 ### Multiple-method callback objects <a name="multi-method-callbacks"></a>
 
 Now that all the APIs can assume Java 8's `default` interface methods,
-multiple-method callbacks can always be
-an `interface`. (Previously, this guideline asked to use `abstract class`
-instead in situations where jave 8 wasn't supported.)
+multiple-method callbacks can always be an `interface`. (Previously, this
+guideline asked to use `abstract class` instead in situations where jave 8
+wasn't supported.)
 
 ```java {.good}
 public interface MostlyOptionalCallback {
@@ -2051,7 +2087,7 @@ must be used over `enum`s in all platform APIs, and should be strongly
 considered in unbundled, library APIs. Only use enums when you are certain new
 values will not be added.
 
-Benefits of` IntDef`
+Benefits of`IntDef`
 
 *   Enables adding values over time
     *   Kotlin `when` statements can
@@ -2559,7 +2595,7 @@ summary.
 
 #### When is it appropriate to deprecate an API? <a name="evolution-deprecation-appropriate"></a>
 
-Deprecations are most useful for discouraging adoption of an API in _new code_.
+Deprecations are most useful for discouraging adoption of an API in *new code*.
 
 We also require that APIs are marked as `@deprecated` before they are
 [`@removed`](#evolution-soft-removal), but this does not provide strong
@@ -2568,18 +2604,18 @@ motivation for developers to migrate away from an API they are already using.
 Before deprecating an API, consider the impact on developers. The effects of
 deprecating an API include:
 
-- `javac` will emit a warning during compilation
-  - Deprecation warnings cannot be suppressed globally or baselined, so
-    developers using `-Werror` will need to individually fix or suppress
-    _every_ usage of a deprecated API before they can update their compile SDK
-    version
-  - Deprecation warnings on imports of deprecated classes cannot be suppressed,
-    so developers will need to inline the fully-qualified classname for _every_
-    usage of a deprecated class before they can update their compile SDK
-    version
-- Documentation on d.android.com will show a deprecation notice
-- IDEs like Android Studio will show a warning at the API usage site
-- IDEs _may_ down-rank or hide the API from auto-complete
+-   `javac` will emit a warning during compilation
+    -   Deprecation warnings cannot be suppressed globally or baselined, so
+        developers using `-Werror` will need to individually fix or suppress
+        *every* usage of a deprecated API before they can update their compile
+        SDK version
+    -   Deprecation warnings on imports of deprecated classes cannot be
+        suppressed, so developers will need to inline the fully-qualified
+        classname for *every* usage of a deprecated class before they can update
+        their compile SDK version
+-   Documentation on d.android.com will show a deprecation notice
+-   IDEs like Android Studio will show a warning at the API usage site
+-   IDEs *may* down-rank or hide the API from auto-complete
 
 As a result, deprecating an API may discourage the developers who are the most
 concerned about code health -- those using `-Werror` -- from adopting new SDKs.
@@ -2595,7 +2631,7 @@ For this reason, we recommend deprecating APIs only in cases where:
 1.  Usage of the API leads to incorrect or undefined behavior that cannot be
     fixed without breaking compatibility
 
-When an API is deprecated and replaced with a new API, we _strongly recommend_
+When an API is deprecated and replaced with a new API, we *strongly recommend*
 that a corresponding compatibility API be added to a Jetpack library like
 `androidx.core` to simplify supporting both old and new devices.
 
@@ -2675,7 +2711,7 @@ Abstract methods on classes that may be extended by developers **must not** be
 soft removed. Doing so will make it impossible for developers to successfully
 extend the class across all SDK levels.
 
-In rare cases where it _was never_ and _will never be_ possible for developers
+In rare cases where it *was never* and *will never be* possible for developers
 to extend a class, abstract methods may still be soft removed.
 
 ### Hard removal <a name="evolution-hard-removal"></a>
@@ -2774,28 +2810,28 @@ In all of these cases, developers will only find out that something is wrong at
 run time. Worse, they may only find out as a result of crash reports from older
 devices in the field.
 
-Additionally, these cases are all _technically_ valid API changes. They do not
+Additionally, these cases are all *technically* valid API changes. They do not
 break binary or source compatibility and API lint will not catch any of these
 issues.
 
 As a result, API designers must pay careful attention when modifying existing
 classes. Ask the question, "Is this change going to cause code that's written
-and tested _only_ against the latest version of the platform to fail on older
+and tested *only* against the latest version of the platform to fail on older
 versions?"
 
 ## XML Schemas <a name="xml"></a>
 
 If an XML schema serves as a stable interface between components, that schema
 must be explicitly specified and must evolve in a backward-compatible manner,
-similar to other Android APIs.  For example, the structure of XML elements and
-attributes must be preserved similar to how methods and variables are
-maintained on other Android API surfaces.
+similar to other Android APIs. For example, the structure of XML elements and
+attributes must be preserved similar to how methods and variables are maintained
+on other Android API surfaces.
 
 ### Deprecation best-practices <a name="xml-deprecation"></a>
 
 If you'd like to deprecate an XML element or attribute, you can add the
-`xs:annotation` marker, but you must continue to support any existing XML
-files by following the typical `@SystemApi` evolution lifecycle.
+`xs:annotation` marker, but you must continue to support any existing XML files
+by following the typical `@SystemApi` evolution lifecycle.
 
 ```xml
 <xs:element name="foo">
