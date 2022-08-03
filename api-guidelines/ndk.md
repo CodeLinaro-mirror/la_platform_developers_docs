@@ -24,83 +24,244 @@ Even if it is not expected that C is ever used directly, C is the common
 denominator of (nearly) all FFI systems & tools. It also has a simpler stable
 ABI story than C++, making it required for NDK’s ABI stability requirements.
 
-1. **Wrap in `__BEGIN_DECLS` and `__END_DECLS` from `sys/cdefs.h`**
+Jetpack C++ APIs are exempt from this rule. See go/jetpack-cpp-guidelines
+(draft) for additional guidelines for Jetpack.
 
-2. **Non-typedef’ed structs must be used as `struct type` not just `type`**
+1.  **The header contents (after the `#include` block) should begin with
+    `__BEGIN_DECLS` and end with `__END_DECLS` from `sys/cdefs.h`**
 
-Prefer typedef’ing structs, see the Naming Conventions section for more details.
+2.  **Non-typedef’ed structs must be used as `struct type` not just `type`**
 
-For APEX APIs, this requirement can be relaxed. The ABI exposed must still be C
-(the header must be contained in an extern "C" block), but the header can make
-use of the following C++ features:
+    Prefer typedef’ing structs, see the Naming Conventions section for more
+    details.
 
-3. Sized-enums which can then also be used as parameters & return values
-   safely.
+3.  **Enums must specify their backing type**
 
-For example:
+    For example:
 
-```c++ {.good}
-enum Foo : int16_t { One, Two, Three };
-Foo transformFoo(Foo param);
-```
+    ```c++ {.good}
+    typedef enum AFoo : int16_t { AFOO_ONE, AFOO_TWO, AFOO_THREE } AFoo;
+    AFoo transformAFoo(AFoo param);
+    ```
+
+    This C++ feature is provided for C as a Clang extension, so this should be
+    be used even for NDK headers that must otherwise be C.
+
+    A rare exception to this rule will be made for interfaces defined by third-
+    parties (e.g. Vulkan or ICU) if upstream is not willing to depend on the
+    extension.
+
+4.  **Enums used by name must be used as `enum type` or be typedef'd.**
+
+    Prefer typedefs.
+
+5.  Use `stdbool.h`. C has `bool`, but it must be included. Do not use integer
+    types for boolean values.
 
 ### APIs must be tagged with the API Level <a name="compatibilty-methods"></a>
-
-Wrap new methods in `#if __ANDROID_API__ >= <api_level>` & `#endif` pairs
 
 Mark methods with `__INTRODUCED_IN(<api_level>);`
 
 Example:
 
 ```c++ {.good}
-#if __ANDROID_API__ >= 30
+binder_status_t AIBinder_getExtension(AIBinder* binder, AIBinder** outExt) __INTRODUCED_IN(__ANDROID_API_R__);
+```
 
-binder_status_t AIBinder_getExtension(AIBinder* binder, AIBinder** outExt) __INTRODUCED_IN(30);
+DO NOT wrap the new methods with `#if __ANDROID_API__ >= <api_level>` and
+`#endif`.
+
+```c++ {.bad}
+#if __ANDROID_API__ >= __ANDROID_API_R__
+
+binder_status_t AIBinder_getExtension(AIBinder* binder, AIBinder** outExt) __INTRODUCED_IN(__ANDROID_API_R__);
 
 #endif
 ```
 
+The API level is already annotated by the `__INTRODUCED_IN` macro. With the
+annotation, the compiler triggers an error when the method shouldn't be used
+(previously it didn't and that's why guards used to be required). Now, the `#if`
+guard is not only redundant, but also makes it impossible for the clients to use
+the methods even when it is safe to do so (i.e. the existence of the API on the
+platform is guaranteed). For example, a client should be able to use APIs whose
+`api_level` is higher than its target sdk version, using the
+`__builtin_available()` macro as shown below.
+
+```
+if (__builtin_available(android __ANDROID_API_R__,*)) {
+  binder_status_t ok = AIBinder_getExtension(binder, &ext);
+}
+```
+
 ### Types & enums should be documented with the API level added <a name="compatibilty-types-enums"></a>
 
-1. **Types & enum declaration MUST NOT be guarded by
-   `#if __ANDROID_API__ >= <api_level>`**.  This makes opportunistic usage via
-   dlsym harder to do.
+1.  **Types & enum declaration MUST NOT be guarded by `#if __ANDROID_API__ >=
+    <api_level>`**. This makes opportunistic usage via `dlsym` or
+    `__builtin_available()` harder to do.
 
-2. Instead their **documentation should include what API level they were added**
-   in  with a comment saying “Introduced in API `<number>`.”
+2.  Instead their **documentation should include what API level they were
+    added** in with a comment saying “Introduced in API `<number>`.” Note that
+    the documentation is not macro-replaced so should use the actual number
+    instead of the codename since that's what users need to know for their
+    build.gradle files.
 
 ### Export map must be tagged with the API level <a name="compatibilty-export-map"></a>
 
-1. **Libraries must have a `<name>.map.txt` with the symbol being exported**
+Note: Jetpack libraries should use map files to control symbol visibility but do
+not need any annotations; the guidelines in this section do not apply.
 
-2. **Symbols must be marked with `# introduced=<api_level>`**
-    - Can be either on each individual symbol or on a version block.
+1.  **Libraries must have a `<name>.map.txt` with the symbol being exported**
+
+    -   The format of these files is defined by go/ndk-api-stubs.
+
+2.  **The map file must be used by an appropriate Soong module**
+
+    -   NDK libraries require an `ndk_library` module.
+    -   APEX libraries require the `stubs` attribute on a `cc_library` module.
+
+3.  **NDK symbols must be marked with `# introduced=<api_level>`**
+
+    -   Can be either on each individual symbol or on a version block. Applying
+        tags to the same line as the version definition behaves the same as if
+        each symbol defined in the version specified the same tag.
+
+    -   Note that all symbols not otherwise annotated are implicitly
+        `introduced` in the `first_version` specified in the `ndk_library`. If
+        not specified, the API is implicitly available in all supported OS
+        releases (currently back to API 19).
+
+        For example, `libaaudio` was introduced in API 24, so any symbols that
+        do not have another annotation will default to `introduced=24`.
+
+4.  **Use codenames for preview API levels in map files**
+
+    ```txt {.good}
+    foo; # introduced=Tiramisu
+    ```
+
+    ```txt {.bad}
+    foo; # introduced=33
+    ```
+
+    To find the correct spelling for a codename, see [apiLevelsMap] in Soong for
+    released codenames (be sure to check the current version of the source for
+    your branch) or `Platform_version_active_codenames` in
+    `out/soong/soong.variables` for in-progress codenames.
+
+    After an API level is finalized it is okay to replace codenames with API
+    numbers, but not necessary.
+
+5.  **APEX symbols must be marked with `apex`**
+
+    -   APEX symbols are defined by APEX modules and exposed to other APEX
+        modules and/or the platform.
+    -   This is not currently enforced by the tooling, but is required. Failure
+        to follow this makes it possible for approved APEX APIs to be promoted
+        to NDK APIs without notifying the API council.
+
+6.  **System API symbols must be marked with `systemapi`**
+
+    -   System API symbols are defined by the platform but are usable by
+        mainline and APEX.
+
+7.  **LL-NDK symbols must be marked with `llndk`**
+
+8.  **Platform-only symbols must be marked with `platform-only`**
+
+    -   Platform-only symbols are not exposed to any stable interface and not
+        subject to any other guidelines. These symbols are only usable by other
+        platform libraries; they are not usable by apps, vendors, or APEX.
+    -   Any version section with the suffix `_PRIVATE` or `_PLATFORM` is
+        impliclty `platform-only`.
+    -   Map files that are exclusively for the platform (contain no NDK, APEX,
+        or LLNDK APIs; only used for symbol versioning or for visibility
+        control) should **not** end with `.map.txt`. The linker will accept a
+        file with any name, and the `.map.txt` suffix requires NDK API council
+        review for all changes.
+
+[apiLevelsMap]: https://cs.android.com/android/_/android/platform/build/soong/+/309a1acb276343be05d103103c7a1ea8570ef4c8:android/api_levels.go;l=275-292;drc=852edc147a4924ba3cce3ec7ff246f29dcf227b8
 
 ### NDK APIs must have CTS tests <a name="compatibilty-cts"></a>
 
-1. All NDK APIs are required to be **covered by at least one CTS test**.
+1.  All NDK APIs are required to be **covered by at least one CTS test**.
 
-2. The CTS test **must be built against the NDK proper**
-    1. No includes of framework/ paths
-    2. Must set an `sdk_version` in the Android.bp (`LOCAL_SDK_VERSION` for
-       Android.mk) for the test
+2.  The CTS test **must be built against the NDK proper**
 
+    1.  No includes of any system headers. This includes anything under
+        `//frameworks`, `//system`, mainline modules, etc. With rare exceptions,
+        CTS tests for NDK APIs should not include (`include_dirs`,
+        `shared_libs`, `static_libs`, etc) *anything* outside the NDK or gtest.
+
+        A minimal set of dependencies for CTS tests improves CTS's ability to
+        verify that NDK headers are usable. If a CTS test has
+        `//not/included/in/ndk` on the include path, the test can pass even if
+        the NDK headers require headers that the NDK does not ship.
+
+    2.  Must set an `sdk_version` in the Android.bp (`LOCAL_SDK_VERSION` for
+        Android.mk) for the test
+
+### APEX/mainline/systemapi must be covered by some other test suite <a name="compatibility-apex"></a>
+
+1.  Non-NDK APIs cannot be tested by CTS but still require tests.
+
+2.  Tests must exercise the C APIs themselves, in addition to the C++ wrapper if
+    one is present. The C API is the interface to the system and needs to work
+    as documented, and the C++ wrapper could alter behavior.
+
+### Prefer new APIs to changing API behavior <a name="behavior-changes"></a>
+
+1.  Prefer new APIs to substantially changing behavior or meaning. New APIs are
+    self-documenting as when they were added to the platform, whereas behavior
+    changes are only surfaced in documentation but not otherwise guarded by lint
+    or other automated checks. Behavior changes can be appropriate when
+    backwards compatibility or overall API meaning is preserved.
+
+2.  When a behavior change is required, consider enabling the new behavior based
+    on `targetSdkVersion`. This helps developers maintain bug compatibility, but
+    note that new APIs are still preferred because the app can only have a
+    single `targetSdkVersion` and the developer's dependencies could still rely
+    on the old behavior.
 
 ## Documentation <a name="documentation"></a>
 
-### APIs must be well documented <a name="compatibilty-cts"></a>
+NDK documentation is published from the contents of the NDK whenever a release
+is shipped. See go/edit-ndk-docs for more information on editing and previewing
+the NDK documentation. **API authors do not need to manually update DAC.**
 
-1. If error return codes are being used, **the possible errors must be listed**
-   as well.
+### APIs must be well documented <a name="well-documented"></a>
 
-2. **Thread-safe and thread-hostile objects/methods must be called out explicitly**
-   as such.
+1.  If error return codes are being used, **all possible errors must be listed**
+    as well, akin to how
+    [the man pages do](https://man7.org/linux/man-pages/man2/open.2.html#ERRORS).
 
-3. **Object lifetime must be documented** for anything that’s not a standard
-   new/free pair.
+    If your API returns an `errno` that is produced by a libc call in the
+    implementation, you may link the relevant man7.org page rather than listing
+    every possible `errno` explicitly, but do be specific about the
+    circumstances when it is not clear. For example, if an API that doesn't
+    obviously require any permissions can return `EPERM`, you must explain the
+    conditions that will return `EPERM`.
 
-4. If ref counting is being used, **methods that acquire/release a reference**
-   must be documented** as such.
+2.  **Thread-safe and thread-hostile objects/methods must be called out
+    explicitly** as such.
+
+3.  **Object lifetime must be documented** for anything that’s not a standard
+    new/free pair.
+
+4.  If ref counting is being used, **methods that acquire/release a reference
+    must be documented** as such.
+
+5.  **Character encoding must be documented** for any string handling. UTF-8 is
+    strongly preferred and any other choice should come with significant
+    justification.
+
+6.  For NDK APIs, **documentation must be in Doxygen syntax.** To appear on DAC,
+    all documentaion (including `@file`) must be contained by a `@defgroup` or
+    `@addtogroup`. block.
+
+    Doxygen is not required for APEX, but API documentation in some form is.
+    Prefer Doxygen when adding new documentation. Note to API reviewers:
+    non-Doxygen API documentation in APEX APIs is non-blocking.
 
 ## ABI stability guidelines <a name="abi-stability"></a>
 
@@ -109,11 +270,58 @@ binder_status_t AIBinder_getExtension(AIBinder* binder, AIBinder** outExt) __INT
 Opaque structs allow for size changes more naturally and are generally less
 fragile.
 
-An exception to this is if the type is inherently fixed. For example ARect is
+An exception to this is if the type is inherently fixed. For example `ARect` is
 not an opaque struct as a rectangle is inherently 4 fields: left, top, right,
-bottom. Defining an HTTP header as a
-`struct { const char* key; const char* value; }` would also be appropriate,
-as HTTP headers are inherently fixed.
+bottom. Defining an HTTP header as a `struct { const char* key; const char*
+value; }` would also be appropriate, as HTTP headers are inherently fixed.
+
+If a non-opaque struct is needed and the previous exception does not apply,
+explicitly versioned structs may be used. For example:
+
+```c
+#include <stdalign.h>
+#include <stddef.h>
+#include <stdint.h>
+
+// The data contained by the first version of the struct.
+typedef struct AFooV1 {
+  void* data;
+} AFooV1;
+
+// Additional data added in a later release.
+typedef struct AFooV2 {
+  void* other_data;
+} AFooV2;
+
+// The struct used by the APIs. Must be passed or returned as a pointer so the
+// size of the argument/return type does not depend on the OS version of the
+// device. The documentation must warn the user that the size of the struct can
+// change, and that only fields up to `version` will be initialized. New
+// versions of the OS must continue initializing old fields to preserve app
+// compat.
+typedef struct AFoo {
+  alignas(alignof(max_align_t)) uint32_t version;
+  AFooV1 v1;
+  AFooV2 v2;
+  // v3, v4, etc.
+} AFoo;
+```
+
+Size versioned structs (structs whose first member is `sizeof(the_struct)`) are
+**not** allowed.
+
+1.  Callers only ever see the only ever see the `sizeof()` of the struct they
+    were compiled against. This makes it harder to alter behavior for previous
+    versions, as they cannot `sizeof()` a different version of the header, and
+    it introduces hidden behavior changes. Changing the compiled NDK version
+    will alter the versioned behavior of these structs without warning.
+
+2.  More difficult to document. "This field is available when the structure size
+    is 12" does not work because the size of the struct will often depend on the
+    architecture (pointer size, alignment, and padding).
+
+3.  More error prone. It's harder to spot an accidental read of a field that is
+    not initialized for a given struct version.
 
 ### malloc/free must come from the same build artifact <a name="malloc-free"></a>
 
@@ -135,61 +343,118 @@ function**.
 
 If a header defines an enum or constant, that value is forever.
 
-1. For defined steppings in a range (such as priority levels or trim memory
-   levels), **leave gaps in the numberings for future refinement**.
+1.  For defined steppings in a range (such as priority levels or trim memory
+    levels), **leave gaps in the numberings for future refinement**.
 
-2. For return codes, **have static_asserts or similar to ensure the values are
-   never accidentally changed**.
+2.  Enums do not need to specify explicit values for all members, but may choose
+    to do so. The values assigned to each member must remain consistent across
+    all releases, so it may be easier to assign values explicitly rather than
+    preserving order manually.
 
-3. For configuration data, such as default timeouts, **use a getter method or an
-   extern variable instead**.
+3.  For configuration data, such as default timeouts, **use a getter method or
+    an extern variable instead**.
 
 ### Prefer fixed-size types <a name="fixed-size-types"></a>
 
 Primitive types like long can have varying sizes. This can lead to issues on
 32-bit vs. 64-bit builds.
 
-1. In general, **prefer instead the fixed-size types `int32_t`, `int64_t`,
-   etc...**
+1.  In general, **prefer the fixed-size types `int32_t`, `int64_t`, etc...**
 
-2. **For counts of things, use `size_t`**
+2.  **For counts of things, use `size_t`.**
 
-3. **If libc has an existing preference, use that instead** (eg, use pid_t if
-   you’re taking a process ID)
+3.  **If libc has an existing preference, use that instead** (eg, use `pid_t` if
+    you’re taking a process ID)
 
-4. **Use `int32_t` or `int64_t` for enum params/returns.**
-   - The backing size of an enum is technically up to the compiler.
-       As such, even if a parameter or return value represents an enum use
-       instead a fixed-type like `int32_t`.
-   - While annoying, a C++ wrapper can also trivially fix this. The
-      compatibility risks are not worth it otherwise.
+4.  **Use `int32_t` or `int64_t` for enum params/returns that do not have an
+    explicit backing type.**
 
-5. **Avoid `off_t`.**
+    -   The backing size of an enum is up to the compiler. As such, even if a
+        parameter or return value represents an enum use instead a fixed-type
+        like `int32_t`.
+    -   New enums should define an explicit backing type for the enum to avoid
+        this requirement.
+    -   Old enums can adopt the old integer argument type as their backing type.
+        New functions are then encouraged to use the enum directly. Existing
+        APIs are not encouraged to update their signatures, but may do so.
 
-    - The size of an `off_t` can vary based on the definition of
-      [`_FILE_OFFSET_BITS`.](https://android.googlesource.com/platform/bionic/+/master/docs/32-bit-abi.md#32_bit-and)
-      API MUST NOT use `off_t` and MUST use `off64_t` instead.
+5.  **Avoid `off_t`.**
 
+    -   The size of an `off_t` can vary based on the definition of
+        [`_FILE_OFFSET_BITS`.](https://android.googlesource.com/platform/bionic/+/master/docs/32-bit-abi.md#32_bit-and)
+        **APIs must use `off64_t` instead of `off_t`.**
 
 # API Design Guidelines <a name="design-guidelines"></a>
 
-## Naming conventions <a name="naming"></a>
+## Platform Naming conventions <a name="naming"></a>
 
-1. **Prefer `AClassName` for the type**
+1.  **Prefer `AClassName` for the type** ("A" being the prefix for "Android").
+    The provides a C-compatible pseudo-namespace for NDK APIs.
 
-2. **Typedef by default**, for example:
+2.  **Typedef structs by default**, for example:
 
-  ```c++ {.good}
-  struct AIBinder;
-  typedef struct AIBinder AIBinder;
-  ```
+    ```c++ {.good}
+    struct AIBinder;
+    typedef struct AIBinder AIBinder;
+    ```
 
-3. **Class methods should follow `AClassName_methodName` naming**
+3.  **Class methods should follow `AClassName_methodName` naming** (lower case
+    beginning the method part of the name regardless of the naming style of the
+    backing implementation).
 
-4. **Callbacks should follow a `AClassName_CallbackType` naming convention.**
+4.  **Callbacks should follow a `AClassName_CallbackType` naming convention.**
 
-5. **“Nested” classes should also follow a `AClassName_SubType` naming
-   convention**
+5.  **“Nested” classes should also follow a `AClassName_SubType` naming
+    convention**
+
+6.  Constants should follow `ACLASSNAME_CONSTANT_NAME` naming. Even for enum
+    scoped constants the `ACLASSNAME_` prefix is needed because C introduces all
+    enum constants to the global scope.
+
+7.  **Treat acroynms as words in class and method names, preferring
+    `AWidget_getHttpCookie()` to `AWidget_getHTTPCookie()`.**
+
+8.  Macros (which should be used sparingly) should follow the same rules as
+    constants: `ACLASSNAME_MACRO_NAME`. If the macros are not associated with a
+    specific "class" of the API, use `ANAMESPACE_MACRO_NAME` instead, e.g.
+    `ACAMERA_MACRO_NAME`.
+
+    Exceptions to this rule may be made for cases where the macro is expected to
+    be used very frequently. In that case, there must be a way for the user to
+    opt-out of the non-namespaced macros. This can be done either with a
+    configuration macro (e.g. `ANAMESPACE_ENABLE_HELPER_MACROS`), or by keeping
+    the macros in their own header (e.g. `android/namespace/macros.h`) which is
+    not included from any of the other API headers.
+
+## Jetpack C API Naming conventions <a name="jetpack-naming"></a>
+
+Jetpack should prefer C++ over C as much as possible, however if a C API is
+being made anyway the platform naming conventions should be followed with the
+following exceptions:
+
+1. **Avoid A prefix, use AX instead**
+
+    -   The A prefix is exclusively reserved for platform types.
+    -   This provides at-a-glance clarity for which types may require
+        additional SDK version number checks
+    -   This avoids potential future type collisions
+    -   This allows for cleaner wrapping of platform types for compat types.
+        For example, a hypothetical Jetpack wrapper for AChoreographer to
+        handle the type migration that occured between frameCallback and
+        frameCallback64 could then simply use the AXChoreographer name instead
+        of needing to be AChoreographerCompat. Similarly, a backport of
+        ASurfaceTexture that uses JNI upcalls internally to provide the
+        behavior prior to ASurfaceTexture's NDK addition could then just use
+        AXSurfaceTexture name.
+
+## APEX naming conventions <a name="apex-naming"></a>
+
+1.  Libraries must be named matching their fully-qualified package ID. This is
+    needed to avoid naming collisions. For example, `libnativehelper.so` should
+    have been named (the library predates the rule)
+    `libcom.android.art.nativehelper.so`.
+
+2.  All other naming conventions follow the platform rules.
 
 ## JNI <a name="jni"></a>
 
@@ -237,17 +502,7 @@ Example:
 and
 [`asset_manager_jni.h`](https://cs.android.com/android/platform/superproject/+/master:frameworks/native/include/android/asset_manager_jni.h)
 
-This helps apps to keep a clean JNI layer in their own code
-
-### Errno values should not be propagated across the JNI boundary <a name="jni-errno"></a>
-
-Errno values, such as EINVAL, are only constant for a given arch+abi
-combination. As such, **they should not be propagated across the JNI boundary**
-as specific literal numbers as the Java-side would lose its arch/abi
-portability. Java code can, however, use the OsConstants class to refer to
-errno values. As in, if AFOO_ERROR_BAR is defined as being EINVAL, then it
-must only be referred to by EINVAL and not by the literal constant 22.
-
+This helps apps to keep a clean JNI layer in their own code.
 
 ## Error Handling <a name="error-handling"></a>
 
@@ -298,13 +553,19 @@ bool AFont_isItalic(const AFont* font) {
 
 ### Error return types should be stringifiable <a name="error-return-types"></a>
 
-1. **Error return types should have a `to_string` method to stringify them.**
+1.  **Error return types should have a `toString` method to stringify them.**
 
-2. **The returned strings should be constants.**
+    -   Due to the C ABI, this name must be globally unique. As such, it should
+        follow the naming scheme of the local type. For example if the error
+        return is for the `AFoo` type, then the recommended naming for
+        stringification of the error is `AFoo_resultToString`.
 
-3. **Invalid inputs to the stringify method should return nullptr.**
+2.  **The returned strings should be constants.** This is to prevent needing a
+    free method for the error string.
 
-
+3.  **Invalid inputs to the stringify method should return nullptr.** This
+    allows new error codes to be added that do not cause a crash on old systems
+    if used explicitly.
 
 ## Callbacks <a name="callbacks"></a>
 
@@ -343,10 +604,16 @@ with different void* userData.
 Document parameters & return values with `_Nonnull` or `_Nullable` as
 appropriate.
 
+Note: These cannot practically be added to any existing headers because Clang
+will diagnose all APIs in the same header as soon as the first annotation is
+introduced. These annotations should be used for any new headers. If possible,
+revisit existing headers to add annotations for existing APIs so new APIs can be
+made safer in the future.
+
 These are defined in clang, see
 https://clang.llvm.org/docs/AttributeReference.html#nullability-attributes
 
-## Use `Const` <a name="const"></a>
+## Use `const` <a name="const"></a>
 
 ### Use `const` when appropriate <a name="use-const"></a>
 
