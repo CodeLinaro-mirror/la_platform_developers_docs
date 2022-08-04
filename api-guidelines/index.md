@@ -225,10 +225,17 @@ suspend fun asyncLoadFoo(): Foo
 
 ### Do not use `Optional` <a name="classes-avoid-optional"></a>
 
-While `Optional` can have advantages in some API surfaces it is inconsistent
+While `Optional` can have advantages in some API surfaces, it is inconsistent
 with the existing Android API surface area. `@Nullable` and `@NonNull` provide
 tooling assistance for `null` safety and Kotlin enforces nullability contracts
 at the compiler level, making `Optional` unnecessary API cruft.
+
+For optional primitives, use paired `has` and `get` methods.
+
+```java {.good}
+public boolean hasAzimuth() { ... }
+public int getAzimuth() { ... }
+```
 
 ### Use private constructors for non-instantiable classes <a name="classes-non-instantiable"></a>
 
