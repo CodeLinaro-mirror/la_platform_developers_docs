@@ -1,0 +1,406 @@
+## Classes [CL] <a name="classes"></a>
+
+These are rules about classes, interfaces, and inheritance.
+
+### Inherit new public classes from the appropriate base class <a name="classes-inheritance"></a>
+
+Inheritance exposes API in your subclass which may not be appropriate. For
+example, a new public subclass of `FrameLayout` will look like a `FrameLayout`
+(plus the new functionality/API). If that inherited API is not appropriate for
+your use case, inherit from something further up the tree (for example,
+`ViewGroup` or even `View`, instead of `FrameLayout`).
+
+If you are tempted to override methods from the base class to throw
+`@UnsupportedOperationException`, reconsider which base class you are using.
+
+### Use the base collections classes <a name="classes-collections"></a>
+
+Whether taking a collection as an argument or returning it as a value, always
+prefer the base class over the specific implementation (e.g. return `List<Foo>`
+rather than `ArrayList<Foo>`).
+
+Use a base class that expresses appropriate constraints for the API. For
+example, an API whose collection must be ordered should use `List` and an API
+whose collection must consist of unique elements should use `Set`.
+
+In Kotlin, prefer immutable collections. See
+[Collection mutability](#methods-collections-mutability) for more details.
+
+### Abstract classes versus interfaces <a name="classes-interfaces"></a>
+
+Java 8 adds support for default interface methods, which allows API designers to
+add methods to interfaces while maintaining binary compatibility. Platform code
+and all Jetpack libraries should target Java 8 or later.
+
+In cases where the default implementation is stateless, API designers *should*
+prefer interfaces over abstract classes -- that is, default interface methods
+can be implemented as calls to other interface methods.
+
+In cases where a constructor or internal state is required by the default
+implementation, abstract classes *must* be used.
+
+In both cases, API designers may choose to leave a single method abstract to
+simplify usage as a lambda.
+
+```java {.good}
+public interface AnimationEndCallback {
+  // Always called, must be implemented.
+  public void onFinished(Animation anim);
+  // Optional callbacks.
+  public default void onStopped(Animation anim) { }
+  public default void onCanceled(Animation anim) { }
+}
+```
+
+### Class names should reflect what they extend <a name="classes-subclass-naming"></a>
+
+For example, classes which extend `Service` should be named `FooService` for
+clarity.
+
+```java {.bad}
+public class IntentHelper extends Service {}
+```
+
+```java {.good}
+public class IntentService extends Service {}
+```
+
+#### Generic suffixes (`Helper`, `Util`, etc.) <a name="classes-generic-naming"></a>
+
+Avoid using generic class name suffixes like `Helper` and `Util` for collections
+of utility methods. Instead, put the methods directly in the associated classes
+or into Kotlin extension functions.
+
+In cases where methods are bridging multiple classes, give the containing class
+a meaningful name that explains what it does.
+
+In *very* limited cases, using the `Helper` suffix may be appropriate:
+
+-   Used for composition of default behavior
+-   May involve delegation of existing behavior to new classes
+-   May require persisted state
+-   Typically involves `View`
+
+For example, if backporting tooltips requires persisting state associated with a
+`View` and calling several methods on the `View` to install the backport,
+`TooltipHelper` would be an acceptable class name.
+
+### Do not use `CompletableFuture` or `Future` <a name="bad-future"></a>
+
+`java.util.concurrent.CompletableFuture` has a large API surface that permits
+arbitrary mutation of the future's value and has error-prone defaults
+.
+
+Conversely, `java.util.concurrent.Future` is missing non-blocking listening,
+making it hard to use with asynchronous code.
+
+In **platform code**, prefer a combination of a completion callback, `Executor`,
+and if the API supports cancellation `CancellationSignal`.
+
+```java {.good}
+public interface LoadFooCallback {
+  void onSuccess(Foo result);
+  void onFailure(Throwable t);
+}
+
+public void asyncLoadFoo(android.os.CancellationSignal cancellationSignal,
+    Executor callbackExecutor, LoadFooCallback callback);
+```
+
+In **libraries and apps**, prefer Guava's `ListenableFuture`.
+
+```java {.good}
+public com.google.common.util.concurrent.ListenableFuture<Foo> asyncLoadFoo();
+```
+
+If you are **targeting Kotlin**, prefer `suspend` functions.
+
+```kotlin {.good}
+suspend fun asyncLoadFoo(): Foo
+```
+
+### Do not use `Optional` <a name="classes-avoid-optional"></a>
+
+While `Optional` can have advantages in some API surfaces, it is inconsistent
+with the existing Android API surface area. `@Nullable` and `@NonNull` provide
+tooling assistance for `null` safety and Kotlin enforces nullability contracts
+at the compiler level, making `Optional` unnecessary API cruft.
+
+For optional primitives, use paired `has` and `get` methods.
+
+```java {.good}
+public boolean hasAzimuth() { ... }
+public int getAzimuth() { ... }
+```
+
+### Use private constructors for non-instantiable classes <a name="classes-non-instantiable"></a>
+
+Classes that can only be created by `Builder`s, classes containing only
+constants or static methods, or otherwise non-instantiable classes should
+include at least one private constructor to prevent instantiation via the
+default no-arg constructor.
+
+```java {.good}
+public final class Log {
+  // Not instantiable.
+  private Log() {
+  }
+}
+```
+
+### Singleton classes should use `getInstance()` method <a name="singleton-class"></a>
+
+Singleton classes must have private constructors and only be acquired through
+static `getInstance()` methods.
+
+### Classes that release resources should implement `AutoCloseable` <a name="autocloseable"></a>
+
+Classes that release resources through `close`, `release`, `destroy` or similar
+methods should implement `java.lang.AutoCloseable` to allow developers to
+automatically clean up these resources when using a `try-with-resources` block.
+
+## Fields [F] <a name="fields"></a>
+
+These rules are about public fields on classes.
+
+### Do not expose raw fields <a name="avoid-raw-fields"></a>
+
+Java classes should not expose fields directly. Fields should be private and
+accessible only via public getters and setters regardless of whether these
+fields are final or non-final.
+
+Rare exceptions include simple data structures where there will never be a need
+to enhance the functionality of specifying or retrieving a field. In such cases,
+the fields should be named using standard variable naming conventions, ex.
+`Point.x` and `Point.y`.
+
+Kotlin classes may expose properties.
+
+### Exposed fields should be marked final <a name="mutable-bare-field"></a>
+
+Raw fields are strongly discouraged (@see
+[Do not expose raw fields](#avoid-raw-fields)). But in the rare situation where
+a field is exposed as a public field, mark that field `final`.
+
+### Internal fields should not be exposed <a name="internal-fields"></a>
+
+Do not reference internal field names in public API.
+
+```java {.bad}
+public int mFlags;
+```
+
+### Use `public` instead of `protected` <a name="public-fields"></a>
+
+@see [Use public instead of protected](#avoid-protected)
+
+## Constants [C] <a name="constants"></a>
+
+These are rules about public constants.
+
+### Flag constants should be non-overlapping `int` or `long` values <a name="overlapping-constants"></a>
+
+“Flags” implies bits that can be combined into some union value. If this is not
+the case, do not call the variable/constant `flag`.
+
+```java {.bad}
+public static final int FLAG_SOMETHING = 2;
+public static final int FLAG_SOMETHING = 3;
+```
+
+```java {.good}
+public static final int FLAG_PRIVATE = 1 << 2;
+public static final int FLAG_PRESENTATION = 1 << 3;
+```
+
+See [`@IntDef` for bitmask flags](#annotations-intdef-bitmask) for more
+information on defining public flag constants.
+
+### `static final` constants should use all-cap, underscore-separated naming convention <a name="constant-naming"></a>
+
+All words in the constant should be capitalized and multiple words should be
+separated by `_`. For example:
+
+```java {.bad}
+public static final int fooThing = 5
+```
+
+```java {.good}
+public static final int FOO_THING = 5
+```
+
+### Use standard prefixes for constants <a name="use-standard-prefixes-for-constants"></a>
+
+Many of the constants used in Android are for standard things, such as flags,
+keys, and actions. These constants should have standard prefixes to make them
+more identifiable as these things.
+
+For example, intent extras should start with `EXTRA_`. Intent actions should
+start with `ACTION_`. Constants used with `Context.bindService()` should start
+with `BIND_`.
+
+### Naming and scoping of key constants <a name="naming-and-scoping-of-key-constants"></a>
+
+String constants values should be consistent with the constant name itself, and
+should generally be scoped to the package or domain. For example:
+
+```java {.bad}
+public static final String FOO_THING = “foo”
+```
+
+is neither named consistently nor appropriately scoped. Instead, consider:
+
+```java {.good}
+public static final String FOO_THING = “android.fooservice.FOO_THING”
+```
+
+Prefixes of `android` in scoped string constants are reserved for the Android
+Open Source Project.
+
+Intent actions and extras should be namespaced using the package name they are
+defined within.
+
+```java {.good}
+package android.foo.bar {
+
+public static final String ACTION_BAZ = “android.foo.bar.action.BAZ”
+
+public static final String EXTRA_BAZ = “android.foo.bar.extra.BAZ”
+
+}
+```
+
+### Use `public` instead of `protected` <a name="public-constants"></a>
+
+@see [Use public instead of protected](#avoid-protected)
+
+### Use consistent prefixes <a name="use-consistent-prefixes"></a>
+
+Related constants should all start with the same prefix. For example, for a set
+of constants to use with flag values:
+
+```java {.bad}
+public static final int SOME_VALUE = 0x01;
+
+public static final int SOME_OTHER_VALUE = 0x10;
+
+public static final int SOME_THIRD_VALUE = 0x100;
+```
+
+```java {.good}
+public static final int FLAG_SOME_VALUE = 0x01;
+
+public static final int FLAG_SOME_OTHER_VALUE = 0x10;
+
+public static final int FLAG_SOME_THIRD_VALUE = 0x100;
+```
+
+@see [Use standard prefixes for constants](#use-standard-prefixes-for-constants)
+
+### Use consistent resource names <a name="resource-names"></a>
+
+Public identifiers, attributes, and values *must* be named using the camelCase
+naming convention, e.g. `@id/accessibilityActionPageUp` or
+`@attr/textAppearance`, similar to public fields in Java.
+
+In some cases, a public identifier or attribute may include a common prefix
+separated by an underscore:
+
+*   Platform config values such as `@string/config_recentsComponentName` in
+    [config.xml](https://cs.android.com/android/platform/superproject/+/master:frameworks/base/core/res/res/values/config.xml;l=2721;drc=60faefffe98cb30abad690ccd183ef858bb7d3eb)
+*   Layout-specific view attributes such as `@attr/layout_marginStart` in
+    [attrs.xml](https://cs.android.com/android/platform/superproject/+/master:frameworks/base/core/res/res/values/attrs.xml;l=3446;drc=60faefffe98cb30abad690ccd183ef858bb7d3eb)
+
+Public themes and styles *must* follow the hierarchical PascalCase naming
+convention, e.g. `@style/Theme.Material.Light.DarkActionBar` or
+`@style/Widget.Material.SearchView.ActionBar`, similar to nested classes in
+Java.
+
+Layout and drawable resources *should not* be exposed as public APIs. If they
+must be exposed, however, then public layouts and drawables *must* be named
+using the under_score naming convention, e.g. `layout/simple_list_item_1.xml` or
+`drawable/title_bar_tall.xml`.
+
+### When min/max constants could change, make them dynamic <a name="min-max-constants"></a>
+
+If a `MIN_FOO` or `MAX_FOO` constant could change in the future, consider making
+them dynamic methods instead.
+
+```java {.bad}
+CameraManager.MAX_CAMERAS
+```
+
+```java {.good}
+CameraManager.getMaxCameras()
+```
+
+### Consider forward-compatibility for callbacks <a name="callbacks-compatibility"></a>
+
+Constants defined in future API versions are not known to apps that target older
+APIs. For this reason, constants delivered to apps should take into
+consideration that app’s target API version and map newer constants to a
+consistent value. Consider the following scenario:
+
+Hypothetical SDK source:
+
+```java
+// Added in API level 22
+public static final int STATUS_SUCCESS = 1;
+public static final int STATUS_FAILURE = 2;
+// Added in API level 23
+public static final int STATUS_FAILURE_RETRY = 3;
+// Added in API level 26
+public static final int STATUS_FAILURE_ABORT = 4;
+```
+
+Hypothetical app with `targetSdkVersion="22"`:
+
+```java
+if (result == STATUS_FAILURE) {
+  // Oh no!
+} else {
+  // Success!
+}
+```
+
+In this case, the app was designed within the constraints of API level 22 and
+made a (somewhat) reasonable assumption that there were only two possible
+states. If the app receives the newly-added `STATUS_FAILURE_RETRY`, however, it
+will interpret this as success.
+
+Methods that return constants can safely handle cases like this by constraining
+their output to match the API level targeted by the app:
+
+```java {.good}
+private int mapResultForTargetSdk(Context context, int result) {
+  int targetSdkVersion = context.getApplicationInfo().targetSdkVersion;
+  if (targetSdkVersion < 26) {
+    if (result == STATUS_FAILURE_ABORT) {
+      return STATUS_FAILURE;
+    }
+    if (targetSdkVersion < 23) {
+      if (result == STATUS_FAILURE_RETRY) {
+        return STATUS_FAILURE;
+      }
+    }
+  }
+  return result;
+}
+```
+
+It’s unreasonable to expect developers and their published applications to be
+clairvoyant. If you define an API with an `UNKNOWN` or `UNSPECIFIED` constant
+that looks like a catch-all, developers will assume that the published constants
+when they wrote their app are exhaustive. If you’re unwilling to set this
+expectation, reconsider whether a catch-all constant is a good idea for your
+API.
+
+Consider also that libraries cannot specify their own `targetSdkVersion`
+separate from the app, and that handling `targetSdkVersion` behavior changes
+from library code is exceedingly complicated and error-prone.
+
+### Integer or `String` constant? <a name="integer-or-string-constant"></a>
+
+Use integer constants if the namespace for values is not extensible outside of
+your package. Use string constants if the namespace is shared or can be extended
+by code outside of your package.
