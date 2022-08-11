@@ -102,13 +102,13 @@ For example: method name should be `runCtsTests` and not `runCTSTests`.
 
 This exposes implementation details, avoid that.
 
-<!--#include file="classes.md"-->
+<!--#include file="/company/teams/android-api-council/guidelines/classes.md"-->
 
-<!--#include file="methods.md"-->
+<!--#include file="/company/teams/android-api-council/guidelines/methods.md"-->
 
-<!--#include file="docs.md"-->
+<!--#include file="/company/teams/android-api-council/guidelines/docs.md"-->
 
-<!--#include file="framework.md"-->
+<!--#include file="/company/teams/android-api-council/guidelines/framework.md"-->
 
 ## Services <a name="services"></a>
 
@@ -155,7 +155,7 @@ companion object {
 }
 ```
 
-<!--#include file="framework.md"-->
+<!--#include file="/company/teams/android-api-council/guidelines/framework.md"-->
 
 ## XML Schemas <a name="xml"></a>
 
