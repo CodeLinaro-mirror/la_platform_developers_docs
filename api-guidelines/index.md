@@ -134,6 +134,18 @@ See the official Android
 full list of guidelines. Select guidelines have been copied to this guide to
 improve discoverability.
 
+### API visibility
+
+Some Kotlin APIs, like `suspend fun`s, aren't intended to be used by Java
+developers; however, *do not* attempt to control language-specific visibility
+using `@JvmSynthetic` as it has side-effects on how the API is presented in
+debuggers that make debugging more difficult.
+
+Please see the
+[Kotlin-Java interop guide]((https://developer.android.com/kotlin/interop)) or
+[Async guide](/company/teams/android-api-council/guidelines/async.md) for
+specific guidance.
+
 ### Companion objects
 
 Kotlin uses `companion object` to expose static members. In some cases, these
