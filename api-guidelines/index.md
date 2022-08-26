@@ -167,6 +167,8 @@ companion object {
 }
 ```
 
+<!--#include file="/company/teams/android-api-council/guidelines/framework.md"-->
+
 ## XML Schemas <a name="xml"></a>
 
 If an XML schema serves as a stable interface between components, that schema
