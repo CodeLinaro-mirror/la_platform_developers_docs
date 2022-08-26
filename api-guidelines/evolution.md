@@ -1,10 +1,10 @@
-# Evolution of Android platform APIs <a name="evolution"></a>
+## Evolution of Android platform APIs <a name="evolution"></a>
 
 Policies around what types of changes may be made to existing Android APIs and
 how those changes should be implemented to maximize compatibility with existing
 apps and codebases.
 
-## Binary-breaking changes <a name="binary-compat"></a>
+### Binary-breaking changes <a name="binary-compat"></a>
 
 Binary-breaking changes are not allowed in public API and will generally raise
 errors when running `make update-api`. There may, however, be edge cases that
@@ -15,7 +15,7 @@ wiki entry for a detailed explanation of what types of API changes are
 compatible. Binary-breaking changes in non-public (ex. system) APIs should
 follow the Deprecate/replace cycle.
 
-## Source-breaking changes <a name="source-compat"></a>
+### Source-breaking changes <a name="source-compat"></a>
 
 Source-breaking changes are discouraged even if they are not binary-breaking.
 One example of a binary-compatible but source-breaking change is adding a
@@ -26,7 +26,7 @@ Source-breaking changes **will not** raise errors when running `make
 update-api`, so care must be taken to understand the impact of changes to
 existing API signatures.
 
-## Changes to private APIs (`@SystemApi`, `@TestApi`) <a name="private-apis"></a>
+### Changes to private APIs (`@SystemApi`, `@TestApi`) <a name="private-apis"></a>
 
 APIs annotated with `@TestApi` may be changed at any time.
 
@@ -48,7 +48,7 @@ refactoring of a system API must occur on the following schedule:
 *   API y+3 - [Hard removal](#hard-removal)
     *   Code is completely removed from source tree
 
-## Deprecation <a name="deprecation"></a>
+### Deprecation <a name="deprecation"></a>
 
 Deprecation is considered an API change and may occur in a major (e.g. letter)
 release. Use the `@Deprecated` source annotation and `@deprecated <summary>`
@@ -79,7 +79,7 @@ summary.
 <attr name="canRequestEnhancedWebAccessibility" format="boolean" />
 ```
 
-## When is it appropriate to deprecate an API? <a name="deprecation-appropriate"></a>
+#### When is it appropriate to deprecate an API? <a name="deprecation-appropriate"></a>
 
 Deprecations are most useful for discouraging adoption of an API in *new code*.
 
@@ -148,7 +148,7 @@ public void doThing(int action, @Nullable Bundle extras) {
 public RemoteViews tickerView;
 ```
 
-## Changes to deprecated APIs <a name="deprecation-changes"></a>
+#### Changes to deprecated APIs <a name="deprecation-changes"></a>
 
 The behavior of deprecated APIs **must** be maintained, which means test
 implementations must remain the same and tests must continue to pass after the
@@ -163,7 +163,7 @@ subsequently deprecated within a pre-release cycle -- thus would initially enter
 the public API surface as deprecated -- should be removed before API
 finalization.
 
-## Soft removal <a name="soft-removal"></a>
+### Soft removal <a name="soft-removal"></a>
 
 Soft removal is a source-breaking change and should be avoided in public APIs
 unless explicitly approved by API Council. For system APIs, soft removals must
@@ -191,7 +191,7 @@ public static final String VOLUME_RING = ...
 
 Certain categories of API **must not** be soft removed.
 
-## Abstract methods
+#### Abstract methods
 
 Abstract methods on classes that may be extended by developers **must not** be
 soft removed. Doing so will make it impossible for developers to successfully
@@ -200,7 +200,7 @@ extend the class across all SDK levels.
 In rare cases where it *was never* and *will never be* possible for developers
 to extend a class, abstract methods may still be soft removed.
 
-## Hard removal <a name="hard-removal"></a>
+### Hard removal <a name="hard-removal"></a>
 
 Hard removal is a binary-breaking change and should never occur in public APIs.
 For system APIs, hard removals **must** be preceded by soft removal for the
@@ -210,7 +210,7 @@ APIs.
 Tests for hard-removed APIs **must** be removed since they will no longer
 compile otherwise.
 
-## Discouraging {.numbered}
+### Discouraging {.numbered}
 
 The `@Discouraged` annotation is used to indicate that an API is not recommended
 in most (>95%) cases. Discouraged APIs differ from deprecated APIs in that there
@@ -232,7 +232,7 @@ public int getIdentifier(String name, String defType, String defPackage) {
 New APIs **should not** be added as discouraged. Currently, only the Performance
 team can discourage an API.
 
-## Changing behavior of existing APIs <a name="behavior"></a>
+### Changing behavior of existing APIs <a name="behavior"></a>
 
 In some cases it can be desirable to change the implementation behavior of an
 existing API. (For example, in Android 7.0 we improved `DropBoxManager` to
@@ -274,7 +274,7 @@ disable specific behavior changes during preview and beta releases as part of
 debugging their apps, instead of forcing them to adjust to dozens of behavior
 changes simultaneously.
 
-## Forward compatibility
+#### Forward compatibility
 
 Forward compatibility is a design characteristic that allows a system to accept
 input intended for a later version of itself. In the case of API design --
