@@ -289,7 +289,7 @@ SettingsProvider settings have a number of problems compared to getters/setters:
     *   For example, it's not possible to protect your setting with a custom
         permission.
 *   No proper way to add custom logic properly.
-    *   For example, it's not poissble to change setting A's value depending on
+    *   For example, it's not possible to change setting A's value depending on
         setting B's value.
 
 Example:
