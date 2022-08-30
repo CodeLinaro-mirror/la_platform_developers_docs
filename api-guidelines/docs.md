@@ -106,23 +106,49 @@ instructions on how to replace usages of the deprecated API.
 
 ### Use `@throws` to document exceptions <a name="#throws"></a>
 
-If a method throws an exception indicating a preventable error, for example
-`IllegalArgumentException` or `IllegalStateException`, the exception must be
-documented with an explanation of why the exception is thrown. The thrown
-exception should also indicate why it was thrown.
+If a method throws a checked exception, for example `IOException`, the exception
+must be documented with `@throws`. For Kotlin-sourced APIs intended for use by
+Java clients, annotate functions with
+[`@Throws`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-throws/).
+
+If a method throws an unchecked exception indicating a preventable error, for
+example `IllegalArgumentException` or `IllegalStateException`, the exception
+must be documented with an explanation of why the exception is thrown. The
+thrown exception should also indicate why it was thrown.
 
 ```java {.good}
 /**
  * ...
- * @throws IllegalArgumentException if the template requests a value that
- *         was not provided, or if more than 9 values are provided
+ * @throws IOException If it cannot find the schema for {@code toVersion}
+ * @throws IllegalStateException If the schema validation fails
  */
-public static CharSequence expandTemplate(CharSequence template,
-                                          CharSequence... values) {
-    if (values.length > 9) {
-        throw new IllegalArgumentException("max of 9 values are supported");
+public SupportSQLiteDatabase runMigrationsAndValidate(String name, int version,
+    boolean validateDroppedTables, Migration... migrations) throws IOException {
+  // ...
+  if (!dbPath.exists()) {
+    throw new IllegalStateException("Cannot find the database file for " + name
+        + ". Before calling runMigrations, you must first create the database "
+        + "via createDatabase.");
+  }
+  // ...
+```
+
+```kotlin {.good}
+/**
+ * ...
+ * @throws IOException If something goes wrong reading the file, such as a bad
+ *                     database header or missing permissions
+ */
+@Throws(IOException::class)
+fun readVersion(databaseFile: File): Int {
+  // ...
+  val read = input.read(buffer)
+    if (read != 4) {
+      throw IOException("Bad database header, unable to read 4 bytes at " +
+          "offset 60")
     }
-    ...
+  }
+  // ...
 ```
 
 If the method invokes asynchronous code that may throw exceptions, please
