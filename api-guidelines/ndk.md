@@ -504,6 +504,20 @@ and
 
 This helps apps to keep a clean JNI layer in their own code.
 
+## Inlines <a name="inlines"></a>
+
+### Inline functions may be used for simple wrappers <a name="inline-wrappers"></a>
+
+**Inline functions may be included in headers when they are a trivial wrapper
+presenting a de-facto overload of another API.**
+
+For example, if an API exists that takes a pointer to a memory mapped file, an
+API that takes an FD that maps the file and calls the other API may be an
+inline.
+
+Avoid using inlines wherever the implementation is complicated or would benefit
+from being written in C++ (Jetpack libraries may use C++ in headers).
+
 ## Error Handling <a name="error-handling"></a>
 
 ### Methods that cannot fail {.numbered}
