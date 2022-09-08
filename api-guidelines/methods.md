@@ -1341,6 +1341,8 @@ Consider using these generic interfaces, rather than creating new ones:
 *   `Consumer<T>` (unary function T to void)
 *   `Function<T,R>` (unary function from T to R)
 *   `Predicate<T>` (unary function T to boolean)
+*   [`OutcomeReceiver<R,E>`](https://developer.android.com/reference/android/os/OutcomeReceiver)
+    (unary result `R` when successful or `E : Throwable` otherwise)
 *   [many more available in reference docs](https://developer.android.com/reference/java/util/function/package-summary.html)
 
 #### Placement of SAM parameters

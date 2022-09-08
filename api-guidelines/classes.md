@@ -98,13 +98,9 @@ In **platform code**, prefer a combination of a completion callback, `Executor`,
 and if the API supports cancellation `CancellationSignal`.
 
 ```java {.good}
-public interface LoadFooCallback {
-  void onSuccess(Foo result);
-  void onFailure(Throwable t);
-}
-
 public void asyncLoadFoo(android.os.CancellationSignal cancellationSignal,
-    Executor callbackExecutor, LoadFooCallback callback);
+    Executor callbackExecutor,
+    android.os.OutcomeReceiver<FooResult, Throwable> callback);
 ```
 
 In **libraries and apps**, prefer Guava's `ListenableFuture`.
