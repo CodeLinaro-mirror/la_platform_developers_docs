@@ -144,7 +144,7 @@ parameters (ex. `Runnable`, listeners) overrides this guideline. In cases where
 a developer could reasonably expected to write the body of a SAM class as a
 lambda, the SAM class parameter should be placed last.
 
-### Do not remove default parameter values <a name="default-value-removal"></a>
+### Do not remove default parameter values (Kotlin only) <a name="default-value-removal"></a>
 
 If a method has shipped with a parameter with a default value, removal of the
 default value is a source incompatible change.
