@@ -982,7 +982,7 @@ elements.
 
 ### Collection mutability <a name="methods-collections-mutability"></a>
 
-Kotlin APIs should prefer immutable (e.g. not `Mutable`) return types for
+Kotlin APIs should prefer read-only (e.g. not `Mutable`) return types for
 collections by default *unless* the API contract specifically requires a mutable
 return type.
 
