@@ -185,21 +185,19 @@ This guideline is enforced by Metalava in both the platform and AndroidX builds.
 
 ### Do not expose Binder interfaces as public APIs directly <a name="#no-public-binder"></a>
 
-Keep AIDL interfaces as implementation details. Generated AIDL classes do not
-generally meet the API style guide requirements to begin with (for example, they
-cannot use overloading), and additionally this significantly constrains future
-implementation improvements. This applies to both generated interfaces and
-generated parcelable data classes.
+Keep AIDL-generated-code as implementation details. Generated AIDL classes do
+not meet the API style guide requirements (for example, they cannot use
+overloading) and may change at any time, so we can't embed them in an API.
 
 Instead, add a public API layer on top of the AIDL interface, even if it
-initially is just a shallow wrapper.
+initially is a shallow wrapper.
 
 If the Binder interface is an implementation detail, it can be changed freely in
 the future, with the public layer allowing for the required backward
 compatibility to be maintained. For example, you may find you need to add new
 arguments to the internal calls, or optimize IPC traffic via batching/streaming,
-using shared memory, or similar. None of these can easily be done if your AIDL
-interface is also the public API.
+using shared memory, or similar. None of these can currently be done if your
+AIDL interface is also the public API.
 
 For example, instead of exposing FooService as a public API directly:
 
@@ -263,11 +261,6 @@ is much harder to evolve the interface itself. However, it is still worthwhile
 to have a wrapper layer around it, to match other API guidelines and to make it
 easier to use the same public API for a new version of the IPC interface, if
 that ever becomes necessary.
-
-Note that generated AIDL interface definitions in libraries cannot currently be
-hidden from clients (b/135686385) and appear as public API no matter what.
-Additional code rewriting / manually written Binder interfaces may be needed
-until the generated code can be properly hidden.
 
 ### Do not add new setting provider keys <a name="#no-settings-provider"></a>
 
