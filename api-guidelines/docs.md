@@ -61,7 +61,7 @@ public void setValue(@ValueType int value) { ... }
 
 Note that using an `IntDef` annotation such as `@ValueType` on a parameter will
 automatically generate documentation specifying the allowed types. See the
-guidance on [annotations](##use-nullability) for more information on `IntDef`.
+guidance on [annotations](#annotations-intdef) for more information on `IntDef`.
 
 ### Run update-api or docs target when adding JavaDocs <a name="#update-api"></a>
 
