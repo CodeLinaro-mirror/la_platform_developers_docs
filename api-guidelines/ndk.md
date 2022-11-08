@@ -466,6 +466,13 @@ than having a `long Object#getNativePointer()` in the SDK.
 Similarly do instead `jobject AObject_toJava(JNIEnv, AObject*)` in the
 NDK rather than `new Object(long nativePtr);` in the SDK.
 
+If the native and Java types have the same name, the suffix should be just
+`_fromJava` or `toJava`. If the type names differ, the Java type name should
+also be in the suffix. e.g. `_fromJavaSurface`.
+
+Lifetime requirements of Java objects must be explicit in the documentation. If
+the API does or does not acquire a reference to the Java object, say so.
+
 It is **recommended to have JNI interop APIs**.
 
 ### Java objects and native objects should use separate respective lifecycles <a name="jni-lifecycles"></a>
