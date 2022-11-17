@@ -226,3 +226,5 @@ old type and introduce a new type to replace it.
     </xs:complexType>
 </xs:element>
 ```
+
+<!--#include file="/company/teams/android-api-council/guidelines/mainline.md"-->

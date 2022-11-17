@@ -466,6 +466,13 @@ than having a `long Object#getNativePointer()` in the SDK.
 Similarly do instead `jobject AObject_toJava(JNIEnv, AObject*)` in the
 NDK rather than `new Object(long nativePtr);` in the SDK.
 
+If the native and Java types have the same name, the suffix should be just
+`_fromJava` or `toJava`. If the type names differ, the Java type name should
+also be in the suffix. e.g. `_fromJavaSurface`.
+
+Lifetime requirements of Java objects must be explicit in the documentation. If
+the API does or does not acquire a reference to the Java object, say so.
+
 It is **recommended to have JNI interop APIs**.
 
 ### Java objects and native objects should use separate respective lifecycles <a name="jni-lifecycles"></a>
@@ -517,6 +524,15 @@ inline.
 
 Avoid using inlines wherever the implementation is complicated or would benefit
 from being written in C++ (Jetpack libraries may use C++ in headers).
+
+**Inline code cannot use `__builtin_available`.** Using `__builtin_available`
+instead of `dlopen`/`dlsym` only works if
+`__ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__` is set. At the time of writing, that
+configuration is not supported for apps. There are no plans to ever remove the
+current behavior, nor to make `__ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__` the
+default, as there are tradeoffs involved that must be made by the app developer.
+As such, inline code must always work in both configurations, and the only way
+to do that is with `dlopen`/`dlsym`.
 
 ## Error Handling <a name="error-handling"></a>
 

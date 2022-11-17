@@ -122,11 +122,18 @@ with the existing Android API surface area. `@Nullable` and `@NonNull` provide
 tooling assistance for `null` safety and Kotlin enforces nullability contracts
 at the compiler level, making `Optional` unnecessary API cruft.
 
-For optional primitives, use paired `has` and `get` methods.
+For optional primitives, use paired `has` and `get` methods. If the value isn't
+set (i.e., `has` returns `false`), the `get` method should throw an
+`IllegalStateException`.
 
 ```java {.good}
 public boolean hasAzimuth() { ... }
-public int getAzimuth() { ... }
+public int getAzimuth() {
+  if (!hasAzimuth()) {
+    throw new IllegalStateException("azimuth is not set");
+  }
+  return azimuth;
+}
 ```
 
 ### Use private constructors for non-instantiable classes <a name="classes-non-instantiable"></a>
@@ -139,8 +146,7 @@ default no-arg constructor.
 ```java {.good}
 public final class Log {
   // Not instantiable.
-  private Log() {
-  }
+  private Log() {}
 }
 ```
 

@@ -1305,10 +1305,9 @@ unregisterThing(Thing)
 
 ### Multiple-method callback objects <a name="multi-method-callbacks"></a>
 
-Now that all the APIs can assume Java 8's `default` interface methods,
-multiple-method callbacks can always be an `interface`. (Previously, this
-guideline asked to use `abstract class` instead in situations where jave 8
-wasn't supported.)
+Multiple-method callbacks should prefer `interface` and use `default` methods
+when adding to previously-released interfaces. Previously, this guideline
+recommended `abstract class` due to the lack of `default` methods in Java 7.
 
 ```java {.good}
 public interface MostlyOptionalCallback {
@@ -1318,6 +1317,12 @@ public interface MostlyOptionalCallback {
   }
 }
 ```
+
+NOTE: The Eclipse guide to
+[Evolving Java-based APIs](https://wiki.eclipse.org/Evolving_Java-based_APIs_2)
+cautions against using `default` methods in cases where multiple inheritance is
+likely; however, this is rare for callbacks and in practice we have only seen
+method naming collisions on commonly-extended classes like `Activity`.
 
 ### Prefer functional interfaces over creating new single abstract method (SAM) types <a name="callbacks-sam"></a>
 
