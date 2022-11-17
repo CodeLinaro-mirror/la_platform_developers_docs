@@ -84,8 +84,8 @@ summary.
 Deprecations are most useful for discouraging adoption of an API in *new code*.
 
 We also require that APIs are marked as `@deprecated` before they are
-[`@removed`](#soft-removal), but this does not provide strong
-motivation for developers to migrate away from an API they are already using.
+[`@removed`](#soft-removal), but this does not provide strong motivation for
+developers to migrate away from an API they are already using.
 
 Before deprecating an API, consider the impact on developers. The effects of
 deprecating an API include:
@@ -188,6 +188,15 @@ existing callers do not crash at run time.
  */
 public static final String VOLUME_RING = ...
 ```
+
+At a technical level, the API is removed from the SDK stub JAR and compile-time
+classpath but still exists on the run-time classpath -- similar to `@hide` APIs.
+
+From an app developer perspective, the API no longer appears in auto-complete
+and source code that references the API will no longer compile when the
+`compileSdk` is equal to or later than the SDK at which the API was removed;
+however, source code will continue to compile successfully against earlier SDKs
+and binaries that reference the API will continue to work.
 
 Certain categories of API **must not** be soft removed.
 
