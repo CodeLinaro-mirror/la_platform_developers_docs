@@ -1,8 +1,8 @@
-## Docs [D] <a name="#docs"></a>
+## Docs [D] <a name="docs"></a>
 
 These are rules about the public docs (JavaDocs) for APIs.
 
-### All public APIs must be documented <a name="#obviously"></a>
+### All public APIs must be documented <a name="obviously"></a>
 
 All public APIs must have sufficient javadocs to explaining how a developer
 would use the API. Assume the developer found it via auto-complete or while
@@ -27,7 +27,7 @@ and docs may be written similar to:
 public int getPriority() { ... }
 ```
 
-### Always use links in JavaDocs <a name="#links"></a>
+### Always use links in JavaDocs <a name="links"></a>
 
 Docs should link to other docs for related constants, methods, etc. Use Javadoc
 tags (e.g., `@see` and `{@link foo}`), not just plain-text words.
@@ -63,7 +63,7 @@ Note that using an `IntDef` annotation such as `@ValueType` on a parameter will
 automatically generate documentation specifying the allowed types. See the
 guidance on [annotations](#annotations-intdef) for more information on `IntDef`.
 
-### Run update-api or docs target when adding JavaDocs <a name="#update-api"></a>
+### Run update-api or docs target when adding JavaDocs <a name="update-api"></a>
 
 This rule is particularly important when adding `@link` or `@see` tags, and make
 sure the output looks as expected. It is common to see ERROR output in JavaDocs
@@ -71,12 +71,12 @@ from bad links. Either the `update-api` or `docs` Make target will perform this
 check, but the `docs` target might be quicker if you are simply changing
 javadocs and do not otherwise need to run the `update-api` target.
 
-### Use `{@code foo}` to distinguish Java values <a name="#code-font"></a>
+### Use `{@code foo}` to distinguish Java values <a name="code-font"></a>
 
 Java values like `true`, `false`, and `null` should be wrapped with `{@code
 ...}` to distinguish them from documentation text.
 
-### `@param` and `@return` summaries should be a single sentence fragment <a name="#param-return"></a>
+### `@param` and `@return` summaries should be a single sentence fragment <a name="param-return"></a>
 
 Parameter and return value summaries should start with a lowercase character and
 contain only a single sentence fragment. If you have additional information that
@@ -98,13 +98,13 @@ extends beyond a single sentence, move it to the method javadoc body.
  */
 ```
 
-### Docs annotations need explanations <a name="#annotations"></a>
+### Docs annotations need explanations <a name="annotations"></a>
 
 Annotations `@hide` and `@removed` should include documentation as to why they
 are hidden from public API. Use of `@deprecated` annotation must include
 instructions on how to replace usages of the deprecated API.
 
-### Use `@throws` to document exceptions <a name="#throws"></a>
+### Use `@throws` to document exceptions <a name="throws"></a>
 
 If a method throws a checked exception, for example `IOException`, the exception
 must be documented with `@throws`. For Kotlin-sourced APIs intended for use by
@@ -158,7 +158,7 @@ the exceptions thrown on the method that receives them. Asynchronous exceptions
 should not be documented with `@throws` unless they are actually re-thrown from
 the annotated method.
 
-### End the first sentence of docs with a period <a name="#period"></a>
+### End the first sentence of docs with a period <a name="period"></a>
 
 The doclava tool parses docs simplistically, ending the synopsis doc (the first
 sentence, used in the quick description at the top of the class docs) as soon as
@@ -178,7 +178,7 @@ causes:
     non-breaking space after the period; however, please don’t make this mistake
     in the first place.
 
-### Format docs to be rendered in HTML <a name="#html"></a>
+### Format docs to be rendered in HTML <a name="html"></a>
 
 Javadocs will be rendered in HTML, so format them accordingly:
 
@@ -210,7 +210,7 @@ Javadocs will be rendered in HTML, so format them accordingly:
     <pre>{@code <manifest>}</pre>
     ```
 
-### Follow the API reference style guide <a name="#style-guide"></a>
+### Follow the API reference style guide <a name="style-guide"></a>
 
 To ensure consistency in the style for class summaries, method descriptions,
 parameter descriptions, etc., follow the recommendations in the official Java
