@@ -1,10 +1,10 @@
 ## Mainline specific patterns [ML] <a name="mainline"></a>
 
-[Mainline](http://go/what-is-mainline) is a projct to allow updating subsystems
-("mainline module") of the Android OS individually, rather than updating the
+[Mainline](http://go/what-is-mainline) is a project to allow updating subsystems
+("mainline modules") of the Android OS individually, rather than updating the
 whole system image.
 
-A mainline modules have to be "bundled" from the core platform, which means all
+Mainline modules have to be "unbundled" from the core platform, which means all
 the interactions between each module and the rest of the world have to be done
 via formal (public or system) APIs.
 
