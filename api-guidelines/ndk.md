@@ -60,7 +60,7 @@ Jetpack C++ APIs are exempt from this rule. See go/jetpack-cpp-guidelines
 
 6.  Empty argument lists must be spelled `fn(void)` rather than `fn()`. In C,
     `fn(void)` declares a function that accepts 0 arguments, whereas `fn()`
-    decalares a function that accepts an unknown number of arguments.
+    declares a function that accepts an unknown number of arguments.
 
 ### APIs must be tagged with the API Level <a name="compatibilty-methods"></a>
 
