@@ -314,7 +314,7 @@ typedef struct AFoo {
 Size versioned structs (structs whose first member is `sizeof(the_struct)`) are
 **not** allowed.
 
-1.  Callers only ever see the only ever see the `sizeof()` of the struct they
+1.  Callers only ever see the `sizeof()` of the struct they
     were compiled against. This makes it harder to alter behavior for previous
     versions, as they cannot `sizeof()` a different version of the header, and
     it introduces hidden behavior changes. Changing the compiled NDK version
