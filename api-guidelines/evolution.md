@@ -6,14 +6,14 @@ apps and codebases.
 
 ### Binary-breaking changes <a name="binary-compat"></a>
 
-Binary-breaking changes are not allowed in public API and will generally raise
-errors when running `make update-api`. There may, however, be edge cases that
-are not caught by Metalava’s API check. When in doubt, refer to the Eclipse
-Foundation’s
+Binary-breaking changes are not allowed in finalized public API and will
+generally raise errors when running `make update-api`. There may, however, be
+edge cases that are not caught by Metalava’s API check. When in doubt, refer to
+the Eclipse Foundation’s
 [Evolving Java-based APIs](https://wiki.eclipse.org/Evolving_Java-based_APIs_2)
-wiki entry for a detailed explanation of what types of API changes are
-compatible. Binary-breaking changes in non-public (ex. system) APIs should
-follow the Deprecate/replace cycle.
+guide for a detailed explanation of what types of API changes are compatible in
+Java. Binary-breaking changes in non-public (ex. system) APIs should follow the
+[deprecate/replace](#deprecation) cycle.
 
 ### Source-breaking changes <a name="source-compat"></a>
 
@@ -25,6 +25,12 @@ but may introduce compilation errors due to inheritance or ambiguous references.
 Source-breaking changes **will not** raise errors when running `make
 update-api`, so care must be taken to understand the impact of changes to
 existing API signatures.
+
+In some cases, source-breaking changes are necessary to improve the developer
+experience or code correctness. For example, adding nullability annotations to
+Java sources improves interopability with Kotlin code and reduces the likelihood
+of errors, but often requires changes -- sometimes significant changes -- to
+source code.
 
 ### Changes to private APIs (`@SystemApi`, `@TestApi`) <a name="private-apis"></a>
 
@@ -244,9 +250,9 @@ team can discourage an API.
 ### Changing behavior of existing APIs <a name="behavior"></a>
 
 In some cases it can be desirable to change the implementation behavior of an
-existing API. (For example, in Android 7.0 we improved `DropBoxManager` to
+existing API. For example, in Android 7.0 we improved `DropBoxManager` to
 clearly communicate when developers tried posting events that were too large to
-send across Binder.)
+send across `Binder`.
 
 However, to ensure that existing apps aren't surprised by these behavior
 changes, we strongly recommend preserving a safe behavior for older
