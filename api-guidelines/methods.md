@@ -113,7 +113,7 @@ public  long[] getFrequenciesKhz();
 public  float getStreamVolumeDb();
 ```
 
-### Put optional parameters at end in overloads <a name="optional-params-last"></a>
+### Put optional parameters at end of overloads <a name="optional-params-last"></a>
 
 If you have overloads of a method with optional parameters, keep those
 parameters at the end and keep consistent ordering with the other parameters:
@@ -147,7 +147,7 @@ lambda, the SAM class parameter should be placed last.
 ### Do not remove default parameter values (Kotlin only) <a name="default-value-removal"></a>
 
 If a method has shipped with a parameter with a default value, removal of the
-default value is a source incompatible change.
+default value is a source-breaking change.
 
 ### The most distinctive and identifying method parameters should be first <a name="distinctive-params-first"></a>
 
@@ -172,7 +172,7 @@ public void openFileAsync(String name, int flags, OnFileOpenedListener listener)
 public void setFlags(int flags, int mask);
 ```
 
-@see [Put optional parameters at end in overloads](#optional-params-last)
+See also: [Put optional parameters at end in overloads](#optional-params-last)
 
 ### Builders <a name="builders"></a>
 
@@ -216,9 +216,23 @@ public class Tone {
 }
 ```
 
+In rare cases where a base builder class must support extension, use a generic
+return type:
+
+```java {.good}
+public abstract class Builder<T extends Builder<T>> {
+  abstract T setValue(int);
+}
+
+public class TypeBuilder<T extends TypeBuilder<T>> extends Builder<T> {
+  T setValue(int);
+  T setTypeSpecificValue(long);
+}
+```
+
 #### Builder classes *must* be created through a constructor <a name="builder-constructor"></a>
 
-To ensure consistent Builder creation through Android API surface, all the
+To ensure consistent builder creation through Android API surface, all the
 builders *must* be created through a constructor and not a static creator
 method.
 
@@ -241,10 +255,10 @@ public class Tone {
 #### All arguments to builder constructors *must* be required (e.g. `@NonNull`) <a name="builders-nonnull-constructors"></a>
 
 Optional, e.g. `@Nullable`, arguments should be moved to setter methods. The
-Builder constructor should throw an `NullPointerException` (consider using
+builder constructor should throw an `NullPointerException` (consider using
 `Objects.requireNonNull`) if any required arguments are not specified.
 
-#### Builder class *should* be a final static inner class of their built type <a name="builders-static-inner"></a>
+#### Builder classes *should* be final static inner classes of their built types <a name="builders-static-inner"></a>
 
 For the sake of logical organization within a package, builder classes should
 typically be exposed as final inner classes of their built types, ex.
@@ -331,7 +345,7 @@ Key k = callSomeMethod(r);
 map.put(k, v);
 ```
 
-#### Builder *should* not have getters <a name="getter-on-builder"></a>
+#### Builders *should* not have getters <a name="getter-on-builder"></a>
 
 Getter should be on the built object, not the builder.
 
@@ -792,13 +806,6 @@ There is also the `@StringDef` annotation, which is exactly like `@IntDef`
 above, but for `String` constants. You can include multiple “prefix” values
 which are used to automatically emit documentation for all
 values.
-
-@see
-[Support Annotations](http://tools.android.com/tech-docs/support-annotations)
-(Ignore the “support” part of this document, and don’t use it in the includes;
-the framework has internal annotations that you should use directly. The article
-is intended for external developers that would be using the support library
-version of annotations instead).
 
 #### `@SdkConstant` for SDK constants <a name="annotations-sdkconstant"></a>
 

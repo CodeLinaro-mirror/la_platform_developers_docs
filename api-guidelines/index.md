@@ -142,7 +142,7 @@ using `@JvmSynthetic` as it has side-effects on how the API is presented in
 debuggers that make debugging more difficult.
 
 Please see the
-[Kotlin-Java interop guide]((https://developer.android.com/kotlin/interop)) or
+[Kotlin-Java interop guide](https://developer.android.com/kotlin/interop) or
 [Async guide](/company/teams/android-api-council/guidelines/async.md) for
 specific guidance.
 
