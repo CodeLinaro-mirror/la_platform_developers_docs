@@ -202,7 +202,7 @@ suspend fun asyncLoadFoo(): Foo
 While `Optional` can have advantages in some API surfaces, it is inconsistent
 with the existing Android API surface area. `@Nullable` and `@NonNull` provide
 tooling assistance for `null` safety and Kotlin enforces nullability contracts
-at the compiler level, making `Optional` unnecessary API cruft.
+at the compiler level, making `Optional` unnecessary.
 
 For optional primitives, use paired `has` and `get` methods. If the value isn't
 set (i.e., `has` returns `false`), the `get` method should throw an
