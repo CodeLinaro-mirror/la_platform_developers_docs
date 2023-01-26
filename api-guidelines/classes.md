@@ -85,7 +85,7 @@ For example, if backporting tooltips requires persisting state associated with a
 `View` and calling several methods on the `View` to install the backport,
 `TooltipHelper` would be an acceptable class name.
 
-### Do not expose AIDL-generated code as public APIs directly <a name="no-aidl-generated"></a>
+### Do not expose AIDL-generated code as public APIs directly <a name="classes-wrap-aidl"></a>
 
 Keep AIDL-generated code as implementation details. Generated AIDL classes do
 not meet the API style guide requirements (for example, they cannot use
@@ -95,7 +95,7 @@ we can't embed them in a public API.
 Instead, add a public API layer on top of the AIDL interface, even if it
 initially is a shallow wrapper.
 
-#### `Binder` interfaces
+#### `Binder` interfaces <a name="classes-wrap-binder"></a>
 
 If the `Binder` interface is an implementation detail, it can be changed freely
 in the future, with the public layer allowing for the required backward
@@ -167,7 +167,7 @@ worthwhile to have a wrapper layer around it, to match other API guidelines and
 to make it easier to use the same public API for a new version of the IPC
 interface, if that ever becomes necessary.
 
-### Do not use `CompletableFuture` or `Future` <a name="bad-future"></a>
+### Do not use `CompletableFuture` or `Future` <a name="classes-avoid-future"></a>
 
 `java.util.concurrent.CompletableFuture` has a large API surface that permits
 arbitrary mutation of the future's value and has error-prone defaults
@@ -232,12 +232,12 @@ public final class Log {
 }
 ```
 
-### Singleton classes should use `getInstance()` method <a name="singleton-class"></a>
+### Singleton classes should use `getInstance()` method <a name="classes-singleton"></a>
 
 Singleton classes must have private constructors and only be acquired through
 static `getInstance()` methods.
 
-### Classes that release resources should implement `AutoCloseable` <a name="autocloseable"></a>
+### Classes that release resources should implement `AutoCloseable` <a name="classes-autocloseable"></a>
 
 Classes that release resources through `close`, `release`, `destroy` or similar
 methods should implement `java.lang.AutoCloseable` to allow developers to
@@ -247,7 +247,7 @@ automatically clean up these resources when using a `try-with-resources` block.
 
 These rules are about public fields on classes.
 
-### Do not expose raw fields <a name="avoid-raw-fields"></a>
+### Do not expose raw fields <a name="fields-avoid-raw"></a>
 
 Java classes should not expose fields directly. Fields should be private and
 accessible only via public getters and setters regardless of whether these
@@ -260,13 +260,13 @@ the fields should be named using standard variable naming conventions, ex.
 
 Kotlin classes may expose properties.
 
-### Exposed fields should be marked final <a name="mutable-bare-field"></a>
+### Exposed fields should be marked final <a name="fields-mutable-bare"></a>
 
 Raw fields are strongly discouraged (@see
-[Do not expose raw fields](#avoid-raw-fields)). But in the rare situation where
+[Do not expose raw fields](#fields-avoid-raw)). But in the rare situation where
 a field is exposed as a public field, mark that field `final`.
 
-### Internal fields should not be exposed <a name="internal-fields"></a>
+### Internal fields should not be exposed <a name="fields-internal"></a>
 
 Do not reference internal field names in public API.
 
@@ -274,7 +274,7 @@ Do not reference internal field names in public API.
 public int mFlags;
 ```
 
-### Use `public` instead of `protected` <a name="public-fields"></a>
+### Use `public` instead of `protected` <a name="fields-public"></a>
 
 @see [Use public instead of protected](#avoid-protected)
 
@@ -282,7 +282,7 @@ public int mFlags;
 
 These are rules about public constants.
 
-### Flag constants should be non-overlapping `int` or `long` values <a name="overlapping-constants"></a>
+### Flag constants should be non-overlapping `int` or `long` values <a name="constants-flags"></a>
 
 “Flags” implies bits that can be combined into some union value. If this is not
 the case, do not call the variable/constant `flag`.
@@ -300,7 +300,7 @@ public static final int FLAG_PRESENTATION = 1 << 3;
 See [`@IntDef` for bitmask flags](#annotations-intdef-bitmask) for more
 information on defining public flag constants.
 
-### `static final` constants should use all-cap, underscore-separated naming convention <a name="constant-naming"></a>
+### `static final` constants should use all-cap, underscore-separated naming convention <a name="constants-naming"></a>
 
 All words in the constant should be capitalized and multiple words should be
 separated by `_`. For example:
@@ -313,7 +313,7 @@ public static final int fooThing = 5
 public static final int FOO_THING = 5
 ```
 
-### Use standard prefixes for constants <a name="use-standard-prefixes-for-constants"></a>
+### Use standard prefixes for constants <a name="constants-prefixes"></a>
 
 Many of the constants used in Android are for standard things, such as flags,
 keys, and actions. These constants should have standard prefixes to make them
@@ -323,9 +323,9 @@ For example, intent extras should start with `EXTRA_`. Intent actions should
 start with `ACTION_`. Constants used with `Context.bindService()` should start
 with `BIND_`.
 
-### Naming and scoping of key constants <a name="naming-and-scoping-of-key-constants"></a>
+### Naming and scoping of key constants <a name="constants-keys"></a>
 
-String constants values should be consistent with the constant name itself, and
+String constant values should be consistent with the constant name itself, and
 should generally be scoped to the package or domain. For example:
 
 ```java {.bad}
@@ -341,24 +341,21 @@ public static final String FOO_THING = “android.fooservice.FOO_THING”
 Prefixes of `android` in scoped string constants are reserved for the Android
 Open Source Project.
 
-Intent actions and extras should be namespaced using the package name they are
-defined within.
+Intent actions and extras, as well as Bundle entries, should be namespaced using
+the package name they are defined within.
 
 ```java {.good}
 package android.foo.bar {
-
-public static final String ACTION_BAZ = “android.foo.bar.action.BAZ”
-
-public static final String EXTRA_BAZ = “android.foo.bar.extra.BAZ”
-
+  public static final String ACTION_BAZ = “android.foo.bar.action.BAZ”
+  public static final String EXTRA_BAZ = “android.foo.bar.extra.BAZ”
 }
 ```
 
-### Use `public` instead of `protected` <a name="public-constants"></a>
+### Use `public` instead of `protected` <a name="constants-visibility"></a>
 
 @see [Use public instead of protected](#avoid-protected)
 
-### Use consistent prefixes <a name="use-consistent-prefixes"></a>
+### Use consistent prefixes <a name="constants-consistency"></a>
 
 Related constants should all start with the same prefix. For example, for a set
 of constants to use with flag values:
@@ -379,9 +376,9 @@ public static final int FLAG_SOME_OTHER_VALUE = 0x10;
 public static final int FLAG_SOME_THIRD_VALUE = 0x100;
 ```
 
-@see [Use standard prefixes for constants](#use-standard-prefixes-for-constants)
+@see [Use standard prefixes for constants](#constants-prefixes)
 
-### Use consistent resource names <a name="resource-names"></a>
+### Use consistent resource names <a name="constants-resource-names"></a>
 
 Public identifiers, attributes, and values *must* be named using the camelCase
 naming convention, e.g. `@id/accessibilityActionPageUp` or
@@ -405,10 +402,12 @@ must be exposed, however, then public layouts and drawables *must* be named
 using the under_score naming convention, e.g. `layout/simple_list_item_1.xml` or
 `drawable/title_bar_tall.xml`.
 
-### When min/max constants could change, make them dynamic <a name="min-max-constants"></a>
+### When constants could change, make them dynamic <a name="constants-min-max"></a>
 
-If a `MIN_FOO` or `MAX_FOO` constant could change in the future, consider making
-them dynamic methods instead.
+Constant values may be inlined at compile time, so keeping values the same is
+considered part of the API contract. If the value of a `MIN_FOO` or `MAX_FOO`
+constant could change in the future, consider making them dynamic methods
+instead.
 
 ```java {.bad}
 CameraManager.MAX_CAMERAS
@@ -418,7 +417,7 @@ CameraManager.MAX_CAMERAS
 CameraManager.getMaxCameras()
 ```
 
-### Consider forward-compatibility for callbacks <a name="callbacks-compatibility"></a>
+### Consider forward-compatibility for callbacks <a name="constants-callbacks-compatibility"></a>
 
 Constants defined in future API versions are not known to apps that target older
 APIs. For this reason, constants delivered to apps should take into
@@ -483,8 +482,8 @@ Consider also that libraries cannot specify their own `targetSdkVersion`
 separate from the app, and that handling `targetSdkVersion` behavior changes
 from library code is exceedingly complicated and error-prone.
 
-### Integer or `String` constant? <a name="integer-or-string-constant"></a>
+### Integer or `String` constant? <a name="constants-integer-or-string"></a>
 
-Use integer constants if the namespace for values is not extensible outside of
-your package. Use string constants if the namespace is shared or can be extended
-by code outside of your package.
+Use integer constants and `@IntDef` if the namespace for values is not
+extensible outside of your package. Use string constants if the namespace is
+shared or can be extended by code outside of your package.
