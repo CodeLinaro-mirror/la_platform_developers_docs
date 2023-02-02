@@ -186,8 +186,9 @@ commonly used in Android for cases where:
     e.g. a verification step is required. Note that this level of complexity
     often indicates problems with the API's usability.
 
-In most cases, Kotlin classes should prefer constructors with default arguments
-over Builders.
+Kotlin-sourced classes should prefer constructors with default arguments over
+Builders, but may choose to improve usabilty for Java clients by also providing
+Builders in the cases outlined above.
 
 #### Builder classes *must* return the builder <a name="builders-return-builder"></a>
 
