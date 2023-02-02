@@ -397,7 +397,7 @@ public synchronized void doThing() { ... }
 ```
 
 ```java {.good}
-private Object mThingLock = new Object();
+private final Object mThingLock = new Object();
 
 public void doThing() {
   synchronized (mThingLock) {
