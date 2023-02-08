@@ -973,6 +973,12 @@ If the elements are primitives, *do* prefer arrays instead, in order to avoid
 the cost of auto-boxing. See
 [Take and return raw primitives instead of boxed versions](#raw-primitives)
 
+#### Exception for performance-sensitive code
+
+In certain scenarios, where the API is used in performance-sensitive code (like
+graphics or other measure/layout/draw APIs), it is ok to use arrays instead of
+collections in order to reduce allocations and memory churn.
+
 #### Exception for Kotlin
 
 Kotlin arrays are invariant and the Kotlin language provides ample utility APIs
