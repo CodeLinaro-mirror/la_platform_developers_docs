@@ -708,6 +708,11 @@ incorrect values (for example, passing an arbitrary `int` when the framework
 requires one of a specific set of constant values). Use any and all of the
 following annotations when appropriate:
 
+**Important:** The invariants specified by the annotations are not automatically
+asserted at runtime and must be manually checked. The annotations are only an
+indication to developers and used by the documentation generator and Android
+Lint.
+
 #### Nullability <a name="annotations-nullability"></a>
 
 Explicit nullabilty annotations are required for Java APIs, but the concept of
@@ -737,11 +742,23 @@ public String getName()
 public void setName(@NonNull String name)
 ```
 
+For Android platform docs, annotating your method parameters will automatically
+generate documentation in the form "This value may be null." unless "null" is
+explicitly used elsewhere in the parameter doc.
+
 **Existing “not really nullable” methods:** Existing methods in the API without
 a declared `@Nullable` annotation may be annotated `@Nullable` if the method can
 return `null` under specific, obvious circumstances (e.g. `findViewById()`).
 Companion `@NotNull requireFoo()` methods that throw `IllegalArgumentException`
 should be added for developers who do not want to null check.
+
+##### Nullability enforcement { #nullability }
+
+In Java, methods are **recommended** to perform input validation for `@NonNull`
+parameters via
+[`Objects.requireNonNull()`](https://developer.android.com/reference/java/util/Objects.html#requireNonNull\(T,%20java.lang.String\))
+and throw a `NullPointerException` when the parameters are null. This is
+automatically performed in Kotlin.
 
 #### Resources <a name="annotations-resources"></a>
 
@@ -785,6 +802,10 @@ public void setNavigationMode(@NavigationMode int mode);
 Notice that the constants must be defined in the class that will use them, not
 in a subclass or interface.
 
+Methods are **recommended** to check the validity of the annotated parameters
+and throw an `IllegalArgumentException` if the parameter is not part of the
+`@IntDef`
+
 #### `@IntDef` for bitmask flags <a name="annotations-intdef-bitmask"></a>
 
 The annotation can also specify that the constants are flags, and can be
@@ -818,21 +839,6 @@ values: `ACTIVITY_INTENT_ACTION`, `BROADCAST_INTENT_ACTION`, `SERVICE_ACTION`,
 @SdkConstant(SdkConstantType.ACTIVITY_INTENT_ACTION)
 public static final String ACTION_CALL = "android.intent.action.CALL";
 ```
-
-### Annotate all non-primitive Java arguments and return types with nullability <a name="nullability"></a>
-
-Java APIs that do not have default nullability states interact poorly with
-Kotlin and static analysis tooling, unless explicitly annotated with `@NonNull`
-or `@Nullable`.
-
-Additionally, annotating your method parameters will automatically generate
-documentation in the form "This value may be null." unless "null" is explicitly
-used elsewhere in the parameter doc.
-
-Methods are **recommended** to perform input validation for `@NonNull`
-parameters via
-[`Objects.requireNonNull()`](https://developer.android.com/reference/java/util/Objects.html#requireNonNull\(T,%20java.lang.String\))
-and throw a `NullPointerException` when the parameters are null.
 
 ### Ensure overrides have compatible nullability <a name="annotations-nullability-overrides"></a>
 
