@@ -104,11 +104,11 @@ if (__builtin_available(android __ANDROID_API_R__,*)) {
     <api_level>`**. This makes opportunistic usage via `dlsym` or
     `__builtin_available()` harder to do.
 
-2.  Instead their **documentation should include what API level they were
-    added** in with a comment saying “Introduced in API `<number>`.” Note that
-    the documentation is not macro-replaced so should use the actual number
-    instead of the codename since that's what users need to know for their
-    build.gradle files.
+2.  Their **documentation should include what API level they were added** in
+    with a comment saying “Introduced in API `<number>`.” Note that the
+    documentation is not macro-replaced so should use the actual number instead
+    of the codename since that's what users need to know for their build.gradle
+    files.
 
 ### Export map must be tagged with the API level <a name="compatibilty-export-map"></a>
 
@@ -266,6 +266,11 @@ the NDK documentation. **API authors do not need to manually update DAC.**
     Doxygen is not required for APEX, but API documentation in some form is.
     Prefer Doxygen when adding new documentation. Note to API reviewers:
     non-Doxygen API documentation in APEX APIs is non-blocking.
+
+7.  Doxygen comments for NDK APIs must include "Introduced in API `<number>`.”
+    Note that the documentation is not macro-replaced so should use the actual
+    number instead of the codename since that's what users need to know for
+    their build.gradle files. Non-NDK APIs should consider doing this as well.
 
 ## ABI stability guidelines <a name="abi-stability"></a>
 
