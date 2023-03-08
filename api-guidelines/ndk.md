@@ -435,6 +435,9 @@ Primitive types like long can have varying sizes. This can lead to issues on
     the macros in their own header (e.g. `android/namespace/macros.h`) which is
     not included from any of the other API headers.
 
+9.  **Free functions (APIs that are not "methods" of a type in the API) should
+    follow `ANamespaceName_functionName` naming.**
+
 ## Jetpack C API Naming conventions <a name="jetpack-naming"></a>
 
 Jetpack should prefer C++ over C as much as possible, however if a C API is
