@@ -205,6 +205,10 @@ not need any annotations; the guidelines in this section do not apply.
     2.  Must set an `sdk_version` in the Android.bp (`LOCAL_SDK_VERSION` for
         Android.mk) for the test
 
+3.  Tests must exercise the C APIs themselves, in addition to the C++ wrapper if
+    one is present. The C API is the interface to the system and needs to work
+    as documented, and the C++ wrapper could alter behavior.
+
 ### APEX/mainline/systemapi must be covered by some other test suite <a name="compatibility-apex"></a>
 
 1.  Non-NDK APIs cannot be tested by CTS but still require tests.
