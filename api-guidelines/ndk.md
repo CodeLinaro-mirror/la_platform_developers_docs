@@ -2,6 +2,27 @@
 
 [TOC]
 
+## API longevity
+
+Many of the rules in this doc exist to protect API compatibility across
+releases. Each API surface has its own compatibility guarantees.
+go/android-api-types is the authoritative source, but briefly:
+
+| API surface | Consumers          | Map file annotation | Compatibility |
+:             :                    :                     : guarantee     :
+| ----------- | ------------------ | ------------------- | ------------- |
+| NDK         | Apps               | `introduced-in`, or | Forever       |
+:             :                    : no other annotation :               :
+| LL-NDK      | Vendors/OEMs       | `llndk`             | Forever       |
+| APEX        | The system or      | `apex`              | Forever       |
+:             : other APEX modules :                     :               :
+| SystemAPI   | APEX modules       | `systemapi`         | 4 years       |
+| Platform    | System image       | `platform`          | None          |
+
+During the time that compatibility is guaranteed for an API, the ABI and
+behavior of that API **must not be changed**. This is a difficult guaranatee to
+uphold, and that's why these rules are in place.
+
 ## API Rules {#rules}
 
 One of the difficulties in concrete rules is applying them to a platform that
