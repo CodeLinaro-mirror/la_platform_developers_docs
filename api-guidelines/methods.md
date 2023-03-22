@@ -1087,7 +1087,8 @@ public void setValues(SomeObject... values) {
 
 Note that creating a defensive copy does not provide any protection against
 concurrent modification between the initial method call and the creation of the
-copy, not does it protect aginst mutation of the objects contained in the array.
+copy, nor does it protect against mutation of the objects contained in the
+array.
 
 ### Provide correct semantics with collection type parameters / returned types <a name="type-semantics"></a>
 
@@ -1154,13 +1155,13 @@ developer can write analogous conversions to their own preferred types as well.
 #### Throw appropriate specific exceptions <a name="appropriate-exception"></a>
 
 Methods must not throw generic exceptions such as `java.lang.Exception` or
-`java.lang.Throwable`, instead an approriate specific exception has to be used
+`java.lang.Throwable`, instead an appropriate specific exception has to be used
 like `java.lang.NullPointerException` to allow developers to handle exceptions
 without being overly broad.
 
-Methods that take no parameters should throw `java.lang.IllegalStateException`
-instead of `java.lang.IllegalArgumentException` or
-`java.lang.NullPointerException`.
+Errors that are unrelated to the arguments provided directly to the publicly
+invoked method should throw `java.lang.IllegalStateException` instead of
+`java.lang.IllegalArgumentException` or `java.lang.NullPointerException`.
 
 ## Listeners and Callbacks <a name="callbacks"></a>
 
