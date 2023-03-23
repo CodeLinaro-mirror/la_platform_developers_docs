@@ -172,11 +172,13 @@ finalization.
 ### Soft removal <a name="soft-removal"></a>
 
 Soft removal is a source-breaking change and should be avoided in public APIs
-unless explicitly approved by API Council. For system APIs, soft removals must
-be preceded by deprecation for the duration of a major release. Remove all docs
-references to the APIs and use the `@removed <summary>` docs annotation when
-soft-removing APIs. Your summary **must** include the reason for removal and may
-include a migration strategy as explained in Deprecation.
+unless explicitly approved by API Council. For approval, email the
+[Android API Council mailing list](mailto:android-api-council@google.com). For
+system APIs, soft removals must be preceded by deprecation for the duration of a
+major release. Remove all docs references to the APIs and use the `@removed
+<summary>` docs annotation when soft-removing APIs. Your summary **must**
+include the reason for removal and may include a migration strategy as explained
+in Deprecation.
 
 The behavior of soft-removed APIs **may** be maintained as-is but more
 importantly **must** be preserved such that existing callers will not crash when
