@@ -290,7 +290,7 @@ public class Tone {
 }
 ```
 
-##### Builder setters should take `@Nullable` arguments if the builder has copy constructor <a name="builders-copy-nullable-setters"></a>
+##### Builder setters *should* take `@Nullable` arguments if the builder has copy constructor <a name="builders-copy-nullable-setters"></a>
 
 Resetting is essential if a new instance of a builder may be created from an
 existing instance. If no copy constructor is available, then the builder may
@@ -303,7 +303,68 @@ public static class Builder {
 }
 ```
 
-#### Builder setters may be provided for mutable properties where setters are available on the build class <a name="builders-mutable-setters"></a>
+##### Builder setters *may* take `@Nullable` arguments for optional properties <a name="builders-optional-nullable-setters"></a>
+
+It's often simpler to use a nullable value for second-degree input, especially
+in Kotlin, which utilizes default arguments instead of builders and overloads.
+
+Additionally, `@Nullable` setters will match them with their getters, which must
+be `@Nullable` for optional properties.
+
+```java {.bad}
+Value createValue(@Nullable OptionalValue optionalValue) {
+  Value.Builder builder = new Value.Builder();
+  if (optionalValue != null) {
+    builder.setOptionalValue(optionalValue);
+  }
+  return builder.build();
+}
+```
+
+```java {.good}
+Value createValue(@Nullable OptionalValue optionalValue) {
+  return new Value.Builder()
+    .setOptionalValue(optionalValue);
+    .build();
+}
+
+// Or in other cases:
+
+Value createValue() {
+  return new Value.Builder()
+    .setOptionalValue(condition ? new OptionalValue() : null);
+    .build();
+}
+```
+
+Common usage in Kotlin:
+
+```kotlin {.bad}
+fun createValue(optionalValue: OptionalValue? = null) =
+  Value.Builder()
+    .apply { optionalValue?.let { setOptionalValue(it) } }
+    .build()
+```
+
+```kotlin {.good}
+fun createValue(optionalValue: OptionalValue? = null) =
+  Value.Builder()
+    .setOptionalValue(optionalValue)
+    .build()
+```
+
+The default value (if the setter is not called), and the meaning of `null`, must
+be properlty documented in both the setter and the getter.
+
+```java
+/**
+ * ...
+ *
+ * <p>Defaults to {@code null}, which means the optional value will not be used.
+ */
+```
+
+#### Builder setters *may* be provided for mutable properties where setters are available on the build class <a name="builders-mutable-setters"></a>
 
 If your class has mutable properties and needs a `Builder` class, first ask
 yourself whether your class should *actually* have mutable properties.
@@ -350,7 +411,7 @@ map.put(k, v);
 
 Getter should be on the built object, not the builder.
 
-#### Builder setters must have corresponding getters on the built class <a name="builders-symmetric-setters"></a>
+#### Builder setters *must* have corresponding getters on the built class <a name="builders-symmetric-setters"></a>
 
 ```java {.bad}
 public class Tone {
