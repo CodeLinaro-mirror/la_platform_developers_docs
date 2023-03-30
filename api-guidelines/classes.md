@@ -487,3 +487,55 @@ from library code is exceedingly complicated and error-prone.
 Use integer constants and `@IntDef` if the namespace for values is not
 extensible outside of your package. Use string constants if the namespace is
 shared or can be extended by code outside of your package.
+
+### Data classes <a name="data-class"></a>
+
+Data classes represent a set of immutable properties and provide a small and
+well-defined set of utility functions for interacting with that data.
+
+**Do not** use `data class` in public Kotlin APIs, as the Kotlin compiler does
+not guarantee language API or binary compatibility for generated code. Instead,
+manually implement the required functions.
+
+#### Instantiation <a name="data-class-new"></a>
+
+In Java, data classes should provide a constructor when there are few properties
+or use the [`Builder`](#builders) pattern when there are many properties.
+
+In Kotlin, data classes should provide a constructor with default arguments
+regardless of the number of properties. Data classes defined in Kotlin may also
+benefit from providing a builder when targeting Java clients.
+
+#### Modification and copying <a name="data-class-copy"></a>
+
+In cases where data needs to be modified, provide either a
+[`Builder`](#builders) with a copy constructor (Java) or a `copy()` member
+function (Kotlin) that returns a new object.
+
+When providing a `copy()` function in Kotlin, arguments must match the class's
+constructor and defaults must be populated using the object's current values.
+
+```kotlin {.good}
+class Typography(
+  val labelMedium: TextStyle = TypographyTokens.LabelMedium,
+  val labelSmall: TextStyle = TypographyTokens.LabelSmall
+) {
+    fun copy(
+      labelMedium: TextStyle = this.labelMedium,
+      labelSmall: TextStyle = this.labelSmall
+    ): Typography = Typography(
+      labelMedium = labelMedium,
+      labelSmall = labelSmall
+    )
+}
+```
+
+#### Additional functionality <a name="data-class-misc"></a>
+
+Data classes should implement both
+[`equals()` and `hashCode()`](#equals-and-hashcode), and every property must be
+accounted for in the implementations of these methods.
+
+Data classes may implement [`toString()`](#toString) with a recommended format
+matching [Kotlin's data class](https://kotlinlang.org/docs/data-classes.html)
+implementation, e.g. `User(var1=Alex, var2=42)`.
