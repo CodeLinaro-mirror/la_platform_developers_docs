@@ -21,11 +21,8 @@ platform build. You can run it manually from an
 [AOSP checkout](https://source.android.com/setup/build/downloading) with:
 
 ```bash
-# Run lint on public API
-$ make api-stubs-docs-api-lint
-
-# Run lint on system API
-$ make system-api-stubs-docs-api-lint
+# Run lint on all APIs
+$ m checkapi
 ```
 
 ## API rules {#rules}
@@ -102,13 +99,13 @@ For example: method name should be `runCtsTests` and not `runCTSTests`.
 
 This exposes implementation details, avoid that.
 
-<!--#include file="/company/teams/android-api-council/guidelines/classes.md"-->
+<!--#include file="/api-guidelines/classes.md"-->
 
-<!--#include file="/company/teams/android-api-council/guidelines/methods.md"-->
+<!--#include file="/api-guidelines/methods.md"-->
 
-<!--#include file="/company/teams/android-api-council/guidelines/docs.md"-->
+<!--#include file="/api-guidelines/docs.md"-->
 
-<!--#include file="/company/teams/android-api-council/guidelines/framework.md"-->
+<!--#include file="/api-guidelines/framework.md"-->
 
 ## Services <a name="services"></a>
 
@@ -143,7 +140,7 @@ debuggers that make debugging more difficult.
 
 Please see the
 [Kotlin-Java interop guide](https://developer.android.com/kotlin/interop) or
-[Async guide](/company/teams/android-api-council/guidelines/async.md) for
+[Async guide](/api-guidelines/async.md) for
 specific guidance.
 
 ### Companion objects
@@ -167,7 +164,7 @@ companion object {
 }
 ```
 
-<!--#include file="/company/teams/android-api-council/guidelines/evolution.md"-->
+<!--#include file="/api-guidelines/evolution.md"-->
 
 ## XML Schemas <a name="xml"></a>
 
@@ -227,4 +224,4 @@ old type and introduce a new type to replace it.
 </xs:element>
 ```
 
-<!--#include file="/company/teams/android-api-council/guidelines/mainline.md"-->
+<!--#include file="/api-guidelines/mainline.md"-->
