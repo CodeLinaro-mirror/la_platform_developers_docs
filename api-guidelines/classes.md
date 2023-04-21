@@ -232,10 +232,56 @@ public final class Log {
 }
 ```
 
-### Singleton classes should use `getInstance()` method <a name="classes-singleton"></a>
+### Singletons <a name="classes-singleton"></a>
 
-Singleton classes must have private constructors and only be acquired through
-static `getInstance()` methods.
+Singleton are discouraged because they have the following testing-related
+drawbacks:
+
+1.  Construction is managed by the class, preventing the use of fakes
+1.  Tests cannot be hermetic due to the static nature of a singleton
+1.  To work around these issues, developers either have to know the internal
+    details of the singleton or create a wrapper around it
+
+Prefer the [single instance]{#classes-single-instance} pattern, which relies on
+an abstract base class to address these issues.
+
+### Single instance {#classes-single-instance}
+
+Single instance classes use an abstract base class with a `private` or
+`internal` constructor and provide a static `getInstance()` method to obtain an
+instance. The `getInstance()` method **must** return the same object on
+subsequent calls.
+
+The object returned by `getInstance()` should be a private implementation of the
+abstract base class.
+
+```kotlin {.bad}
+class Singleton private constructor(...) {
+  companion object {
+    private val _instance: Singleton by lazy { Singleton(...) }
+
+    fun getInstance(): Singleton {
+      return _instance
+    }
+  }
+}
+```
+
+```kotlin {.good}
+abstract class SingleInstance private constructor(...) {
+  companion object {
+    private val _instance: SingleInstance by lazy { SingleInstanceImp(...) }
+    fun getInstance(): SingleInstance {
+      return _instance
+    }
+  }
+}
+```
+
+Single instance differs from [singleton]{#classes-singleton} in that developers
+can create a fake version of `SingleInstance` and use their own Dependency
+Injection framework to manage the implementation without having to create a
+wrapper, or the library can provide its own fake in a `-testing` artifact.
 
 ### Classes that release resources should implement `AutoCloseable` <a name="classes-autocloseable"></a>
 
