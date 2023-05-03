@@ -1415,19 +1415,13 @@ suitable for use as callback lambdas. In many cases, creating new SAM interfaces
 provides little value in terms of type safety or communicating intent while
 unnecessarily expanding the Android API surface area.
 
-See an example of platform-defined functional interfaces -- `Runnable`,
-`Supplier`, and `Consumer` -- in the CTS theme test’s
-[ConditionCheck class](https://cs.android.com/android/cts/hostsidetests/theme/app/src/android/theme/app/ConditionCheck.java)
-and
-[associated usage](https://cs.android.com/android/cts/hostsidetests/theme/app/src/android/theme/app/ThemeDeviceActivity.java?l=98&rcl=96496451f1b26e956c736a27702c77b59461e03c).
-
 Consider using these generic interfaces, rather than creating new ones:
 
-*   `Runnable` (nilary function to void)
-*   `Supplier<R>` (nilary function to R)
-*   `Consumer<T>` (unary function T to void)
-*   `Function<T,R>` (unary function from T to R)
-*   `Predicate<T>` (unary function T to boolean)
+*   `Runnable`: `() -> Unit`
+*   `Supplier<R>`: `() -> R`
+*   `Consumer<T>`: `(T) -> Unit`
+*   `Function<T,R>`: `(T) -> R`
+*   `Predicate<T>`: `(T) -> Boolean`
 *   [`OutcomeReceiver<R,E>`](https://developer.android.com/reference/android/os/OutcomeReceiver)
     (unary result `R` when successful or `E : Throwable` otherwise)
 *   [many more available in reference docs](https://developer.android.com/reference/java/util/function/package-summary.html)
