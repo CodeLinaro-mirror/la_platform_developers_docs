@@ -4,7 +4,7 @@ go/android-api-guidelines-async
 
 <!--*
 # Document freshness: For more information, see go/fresh-source.
-freshness: { owner: 'adamp' reviewed: '2022-05-17' }
+freshness: { owner: 'adamp' reviewed: '2023-06-23' }
 *-->
 
 [TOC]
@@ -202,3 +202,129 @@ parameter only to switch to that dispatcher to perform blocking work should
 instead expose the underlying blocking function and recommend that calling
 developers use their own call to withContext to direct the work to a desired
 dispatcher.
+
+## Classes launching coroutines
+
+Classes that launch coroutines must have a `CoroutineScope` to perform those
+launch operations. Respecting structured concurrency principles implies
+the following structural patterns for obtaining and managing that scope.
+
+Before writing a class that launches concurrent tasks into another scope,
+consider alternative patterns:
+
+```kotlin
+class MyClass {
+    private val requests = Channel<MyRequest>(Channel.UNLIMITED)
+
+    suspend fun handleRequests() {
+        coroutineScope {
+            for (request in requests) {
+                // Allow requests to be processed concurrently;
+                // alternatively, omit the [launch] and outer [coroutineScope]
+                // to process requests serially
+                launch {
+                    processRequest(request)
+                }
+            }
+        }
+    }
+
+    fun submitRequest(request: MyRequest) {
+        requests.trySend(request).getOrThrow()
+    }
+}
+```
+
+Exposing a `suspend fun` to perform concurrent work allows the caller to invoke
+the operation in their own context, removing the need to have `MyClass` manage
+a `CoroutineScope`. Serializing the processing of requests becomes simpler
+and state can often exist as local variables of `handleRequests` instead of as
+class properties that would otherwise require additional synchronization.
+
+### Classes that manage coroutines should expose a `close()` and/or `cancel()` method
+
+Classes that launch coroutines as implementation details must offer a way to
+cleanly shut down those ongoing concurrent tasks so that they do not leak
+uncontrolled concurrent work into a parent scope. Typically this takes the form
+of creating a child `Job` of a provided `CoroutineContext`:
+
+```kotlin
+private val myJob = Job(parent = coroutineContext[Job])
+private val myScope = CoroutineScope(coroutineContext + myJob)
+
+fun cancel() {
+    myJob.cancel()
+}
+```
+
+A `join()` method may also be provided to allow user code to await the
+completion of any outstanding concurrent work being performed by the object.
+(This may include cleanup work performed by cancelling an operation.)
+
+```kotlin
+suspend fun join() {
+    myJob.join()
+}
+```
+
+#### Naming terminal operations
+
+The name used for methods that cleanly shut down concurrent tasks owned by
+an object that are still in progress should reflect the behavioral contract
+of how shutdown will occur:
+
+Use `close()` when operations in progress will be allowed to complete but no new
+operations may begin after the call to `close()` returns.
+
+Use `cancel()` when operations in progress may be cancelled before completing.
+No new operations may begin after the call to `cancel()` returns.
+
+### Class constructors accept `CoroutineContext`, not `CoroutineScope`
+
+When objects are forbidden from launching directly into a provided parent scope,
+the suitability of `CoroutineScope` as a constructor parameter breaks down:
+
+```kotlin
+// Don't do this
+class MyClass(scope: CoroutineScope) {
+    private val myJob = Job(parent = scope.coroutineContext[Job])
+    private val myScope = CoroutineScope(scope.coroutineContext + myJob)
+
+    // ... the [scope] constructor parameter is never used again
+}
+```
+
+The `CoroutineScope` becomes an unnecessary and misleading wrapper that in some
+use cases may be constructed solely to pass as a constructor parameter, only
+to be discarded:
+
+```kotlin
+// Don't do this; just pass the context
+val myObject = MyClass(CoroutineScope(parentScope.coroutineContext + Dispatchers.IO))
+```
+
+### `CoroutineContext` parameters default to `EmptyCoroutineContext`
+
+When an optional `CoroutineContext` parameter appears in an API surface the
+default value must be the `EmptyCoroutineContext` sentinel. This allows for
+better composition of API behaviors, as an `EmptyCoroutineContext` value from
+a caller is treated in the same way as accepting the default:
+
+```kotlin
+class MyOuterClass(
+    coroutineContext: CoroutineContext = EmptyCoroutineContext
+) {
+    private val innerObject = MyInnerClass(coroutineContext)
+
+    // ...
+}
+
+class MyInnerClass(
+    coroutineContext: CoroutineContext = EmptyCoroutineContext
+) {
+    private val job = Job(parent = coroutineContext[Job])
+    private val scope = CoroutineScope(coroutineContext + job)
+
+    // ...
+}
+```
