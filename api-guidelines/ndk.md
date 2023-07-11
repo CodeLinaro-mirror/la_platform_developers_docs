@@ -1,5 +1,7 @@
 # Android NDK API Guidelines
 
+Warning: NDK APIs do not support feature flagging.
+
 [TOC]
 
 ## API longevity
