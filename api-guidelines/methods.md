@@ -144,6 +144,24 @@ parameters (ex. `Runnable`, listeners) overrides this guideline. In cases where
 a developer could reasonably expected to write the body of a SAM class as a
 lambda, the SAM class parameter should be placed last.
 
+### Methods with default parameters must be annotated with `@JvmOverloads` (Kotlin only) <a name="default-value-jvmoverloads"></a>
+
+Methods and constructors with default parameters must be annotated with
+`@JvmOverloads` to ensure they maintain binary compatibility.
+
+See
+[Function overloads for defaults](https://developer.android.com/kotlin/interop#function_overloads_for_defaults)
+in the official Kotlin-Java interop guide for more details.
+
+```kotlin {.good}
+class Greeting @JvmOverloads constructor(
+  loudness: Int = 5
+) {
+  @JvmOverloads
+  fun sayHello(prefix: String = "Dr.", name: String) = // ...
+}
+```
+
 ### Do not remove default parameter values (Kotlin only) <a name="default-value-removal"></a>
 
 If a method has shipped with a parameter with a default value, removal of the
@@ -186,9 +204,21 @@ commonly used in Android for cases where:
     e.g. a verification step is required. Note that this level of complexity
     often indicates problems with the API's usability.
 
-Kotlin-sourced classes should prefer constructors with default arguments over
-Builders, but may choose to improve usabilty for Java clients by also providing
-Builders in the cases outlined above.
+Kotlin-sourced classes should prefer `@JvmOverloads`-annotated constructors with
+default arguments over Builders, but may choose to improve usabilty for Java
+clients by also providing Builders in the cases outlined above.
+
+```kotlin {.good}
+class Tone @JvmOverloads constructor(
+  val duration: Long = 1000,
+  val frequency: Int = 2600,
+  val dtmfConfigs: List<DtmfConfig> = emptyList()
+) {
+  class Builder {
+    // ...
+  }
+}
+```
 
 #### Builder classes *must* return the builder <a name="builders-return-builder"></a>
 
