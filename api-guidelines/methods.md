@@ -475,6 +475,13 @@ public class Tone {
 
 Builder methods names should use `setFoo()` / `addFoo()` / `clearFoo()` style.
 
+#### Builder `build()` methods must return `@NonNull` objects
+
+A builder's `build()` method is expected to return a non-null instance of the
+constructed object. In the event that the object cannot be created due to
+invalid parameters, an `IllegalArgumentException` or equivalent should be
+thrown.
+
 ### Do not expose internal locks <a name="avoid-synchronized"></a>
 
 Methods in the public API should not use the `synchronized` keyword. This
