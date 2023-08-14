@@ -475,12 +475,12 @@ public class Tone {
 
 Builder methods names should use `setFoo()` / `addFoo()` / `clearFoo()` style.
 
-#### Builder `build()` methods must return `@NonNull` objects
+#### Builder `build()` methods must return `@NonNull` objects <a name="builder-non-null-build"></a>
 
 A builder's `build()` method is expected to return a non-null instance of the
 constructed object. In the event that the object cannot be created due to
-invalid parameters, an `IllegalArgumentException` or equivalent should be
-thrown.
+invalid parameters, validation can be deferred to the build method and 
+an `IllegalStateException` should be thrown.
 
 ### Do not expose internal locks <a name="avoid-synchronized"></a>
 
