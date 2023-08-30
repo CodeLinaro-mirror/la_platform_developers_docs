@@ -72,6 +72,14 @@ Documentation is a key part of API usability. While the syntax of an API surface
 may seem obvious, any new clients will not understand the semantics, behavior,
 or context behind the API.
 
+### All platform APIs must be associated with a flag <a name="basics-flagged"></a>
+
+All platform APIs must be associated with a
+[feature flag](http://go/android-flags) using the
+[@FlaggedApi annotation][flaggedapi].
+
+[flaggedapi]: https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:frameworks/libs/modules-utils/java/android/annotation/FlaggedApi.java?q=symbol%3A%5Cbandroid.annotation.FlaggedApi%5Cb%20case%3Ayes
+
 ## Coding style [S] <a name="style"></a>
 
 This category pertains to the general coding style that developers should use,
