@@ -242,7 +242,7 @@ drawbacks:
 1.  To work around these issues, developers either have to know the internal
     details of the singleton or create a wrapper around it
 
-Prefer the [single instance]{#classes-single-instance} pattern, which relies on
+Prefer the [single instance](#classes-single-instance) pattern, which relies on
 an abstract base class to address these issues.
 
 ### Single instance {#classes-single-instance}
@@ -278,7 +278,7 @@ abstract class SingleInstance private constructor(...) {
 }
 ```
 
-Single instance differs from [singleton]{#classes-singleton} in that developers
+Single instance differs from [singleton](#classes-singleton) in that developers
 can create a fake version of `SingleInstance` and use their own Dependency
 Injection framework to manage the implementation without having to create a
 wrapper, or the library can provide its own fake in a `-testing` artifact.
