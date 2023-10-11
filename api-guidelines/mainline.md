@@ -89,3 +89,39 @@ directly exposed to mainline modules. **Do not** use them to register or refer
 to binder objects that are not owned by your module. If you expose a binder
 object from native, your `[YourModule]ServiceManager.ServiceRegisterer` does not
 need a `register()` method.
+
+### Defining permissions in Mainline module
+
+Mainline modules containing APKs may define (custom) permissions in their APK
+`AndroidManifest.xml` in the same way as a regular APK.
+
+> NOTE: Despite that the APEX `AndroidManifest.xml` currently also allows
+> `<permission>` tags because it's sharing the parsing code with APKs, that is
+> unsupported and may be removed in the future.
+
+If the defined permission is only used internally within a module, its
+permission name should be prefixed with the APK package name, e.g.:
+
+```xml
+<permission
+    android:name="com.android.permissioncontroller.permission.MANAGE_ROLES_FROM_CONTROLLER"
+    android:protectionLevel="signature" />
+```
+
+If the defined permission is to be provided as part of an updatable platform API
+to other apps, its permission name should be prefixed with "android.permission."
+(like any non-updatable platform permission) plus the module package name, to
+signal it's a platform API from a module while avoiding any naming conflicts,
+e.g.:
+
+```xml
+<permission
+    android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED"
+    android:label="@string/active_calories_burned_read_content_description"
+    android:protectionLevel="dangerous"
+    android:permissionGroup="android.permission-group.HEALTH" />
+```
+
+Then the module can expose this permission name as an API constant in its API
+surface, e.g.
+[`HealthPermissions.READ_ACTIVE_CALORIES_BURNED`](https://developer.android.com/reference/android/health/connect/HealthPermissions#READ_ACTIVE_CALORIES_BURNED).
