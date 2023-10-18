@@ -232,6 +232,15 @@ not need any annotations; the guidelines in this section do not apply.
     one is present. The C API is the interface to the system and needs to work
     as documented, and the C++ wrapper could alter behavior.
 
+4.  Add query APIs if needed to test flag-setting APIs. This is not a strict
+    requirement, but is preferred without a good reason not to.
+
+Even
+    if the only test that can be written is a test that the API can be called,
+    that is still a valuable test because it proves that the API was exposed to
+    the NDK. Whenever possible though, the test should verify some observable
+    behavior, even if that means adding more APIs to query state.
+
 ### APEX/mainline/systemapi must be covered by some other test suite <a name="compatibility-apex"></a>
 
 1.  Non-NDK APIs cannot be tested by CTS but still require tests.
