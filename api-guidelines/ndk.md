@@ -296,7 +296,7 @@ the NDK documentation. **API authors do not need to manually update DAC.**
     justification.
 
 6.  For NDK APIs, **documentation must be in Doxygen syntax.** To appear on DAC,
-    all documentaion (including `@file`) must be contained by a `@defgroup` or
+    all documentation (including `@file`) must be contained by a `@defgroup` or
     `@addtogroup`. block.
 
     Doxygen is not required for APEX, but API documentation in some form is.
