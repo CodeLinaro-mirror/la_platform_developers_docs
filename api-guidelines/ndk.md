@@ -230,7 +230,8 @@ not need any annotations; the guidelines in this section do not apply.
 
 3.  Tests must exercise the C APIs themselves, in addition to the C++ wrapper if
     one is present. The C API is the interface to the system and needs to work
-    as documented, and the C++ wrapper could alter behavior.
+    as documented, and the C++ wrapper could alter behavior. All exposed APIs
+    must be tested directly.
 
 4.  Add query APIs if needed to test flag-setting APIs. This is not a strict
     requirement, but is preferred without a good reason not to.
@@ -247,7 +248,8 @@ Even
 
 2.  Tests must exercise the C APIs themselves, in addition to the C++ wrapper if
     one is present. The C API is the interface to the system and needs to work
-    as documented, and the C++ wrapper could alter behavior.
+    as documented, and the C++ wrapper could alter behavior. All exposed APIs
+    must be tested directly.
 
 ### Prefer new APIs to changing API behavior <a name="behavior-changes"></a>
 
