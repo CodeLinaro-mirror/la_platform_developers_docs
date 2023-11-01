@@ -80,6 +80,9 @@ All platform APIs must be associated with a
 
 [flaggedapi]: https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:frameworks/libs/modules-utils/java/android/annotation/FlaggedApi.java?q=symbol%3A%5Cbandroid.annotation.FlaggedApi%5Cb%20case%3Ayes
 
+Note: For FAQ on API flagging, please visit
+[FAQ on API Flagging](/api-guidelines/faq.md) page
+
 ## Coding style [S] <a name="style"></a>
 
 This category pertains to the general coding style that developers should use,
