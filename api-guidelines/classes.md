@@ -167,6 +167,12 @@ worthwhile to have a wrapper layer around it, to match other API guidelines and
 to make it easier to use the same public API for a new version of the IPC
 interface, if that ever becomes necessary.
 
+### `Manager` classes must be `final`.
+
+Manager classes should be declared as `final`. Manager classes talk to system
+services and are the single point of interaction. There is no need for
+customization so declare it as `final`.
+
 ### Do not use `CompletableFuture` or `Future` <a name="classes-avoid-future"></a>
 
 `java.util.concurrent.CompletableFuture` has a large API surface that permits
