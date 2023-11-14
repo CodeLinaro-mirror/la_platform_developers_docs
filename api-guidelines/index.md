@@ -63,6 +63,9 @@ Testing API surfaces provides a base guarantee that the API surface is usable
 and we've exposed all the necessary aspects. Testing for existence is not
 sufficient; the API functionality itself must be tested.
 
+A change that adds a new API should include corresponding CTS tests in the same
+Gerrit topic. This is enforced by go/api-test-coverage presubmit.
+
 APIs should also be _testable_. You should be able to answer the question, "How
 will an app developer test code that uses your API?"
 
