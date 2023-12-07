@@ -295,6 +295,18 @@ Classes that release resources through `close`, `release`, `destroy` or similar
 methods should implement `java.lang.AutoCloseable` to allow developers to
 automatically clean up these resources when using a `try-with-resources` block.
 
+### Avoid introducing new View subclasses in android.* <a name="classes-no-new-framework-views"></a>
+
+Do not introduce new classes that inherit directly or indirectly from
+`android.view.View` in the platform public API (i.e. in `android.*`).
+
+Android's UI toolkit is now [Compose-first](https://d.android.com/compose). New
+UI functionality exposed by the platform should be exposed as lower-level APIs
+that can be used to implement Jetpack Compose and optionally View-based UI
+components for developers in [androidx](http://go/androidx) libraries. Offering
+these components in androidx libraries affords opportunities for backported
+implementations when platform functionality is not available.
+
 ## Fields [F] <a name="fields"></a>
 
 These rules are about public fields on classes.
