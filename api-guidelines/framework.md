@@ -95,6 +95,19 @@ try {
 }
 ```
 
+### Throw specific exceptions for API changes <a name="framework-app-compat-exception"></a>
+
+Public API behaviors might change across API levels and cause app crashes (for
+instance to enforce new security policies).
+
+When the API needs to throw for a request that was previously valid, throw a new
+specific exception instead of a generic one. For instance,
+`ExportedFlagRequired` instead of `SecurityException` (and
+`ExportedFlagRequired` can extend `SecurityException`).
+
+It will help app developers and tools to more easily detect these API behavior
+changes.
+
 ### Implement copy constructor instead of clone() <a name="framework-avoid-clone"></a>
 
 Use of the Java `clone()` method is strongly discouraged due to the lack of API
