@@ -11,7 +11,7 @@ your use case, inherit from something further up the tree (for example,
 `ViewGroup` or even `View`, instead of `FrameLayout`).
 
 If you are tempted to override methods from the base class to throw
-`@UnsupportedOperationException`, reconsider which base class you are using.
+`UnsupportedOperationException`, reconsider which base class you are using.
 
 ### Use the base collections classes <a name="classes-collections"></a>
 
