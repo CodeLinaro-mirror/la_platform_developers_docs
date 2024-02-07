@@ -4,7 +4,7 @@ go/android-api-guidelines-async
 
 <!--*
 # Document freshness: For more information, see go/fresh-source.
-freshness: { owner: 'adamp' reviewed: '2023-06-23' }
+freshness: { owner: 'adamp' reviewed: '2024-02-02' }
 *-->
 
 [TOC]
@@ -146,6 +146,56 @@ Work initiated by async API calls may carry a high cost in power consumption or
 other system resources. APIs that allow callers to signal when this work is no
 longer needed permit stopping that work before it can consume further system
 resources.
+
+### Interaction with the Cached Apps Freezer
+
+When designing asynchronous APIs where callbacks originate in a system process
+and are delivered to apps, consider the effect of the
+[Cached Apps Freezer](https://source.android.com/docs/core/perf/cached-apps-freezer).
+
+Application processes that are in the cached state may be frozen at any time.
+Threads in frozen app processes will not receive any CPU time until the app is
+brought out of the cached state, for instance if the user interacts with the app
+again. App processes may spend hours or even days at a time in the freezer.
+
+App developers are encouraged to unregister callbacks when they exit lifecycle
+states (such that they may enter the cached state), but they often neglect to do
+so. Do not assume that the app registers and unregisters your callback according
+to its lifecycle and state. When notifying app callbacks from system server,
+follow these guidelines:
+
+1.  Register to be notified when client apps are frozen and unfrozen.
+
+```java
+ActivityManager.registerUidFrozenStateChangedCallback(executor, callback);
+```
+
+1.  Do not notify app callbacks while the app is frozen.
+2.  When an app is unfrozen, resume notifying the app.
+3.  Consider immediately sending the app "catch up" events when it's unfrozen.
+
+When sending "catch up" events to an unfrozen app, you should send the fewest
+number of events to avoid overwhelming the app. You should not notify the app of
+events that began and ended while it was frozen. When notifying the app of state
+changes that happened while it was frozen, it's acceptable to deliver those
+events outside of their chronological order.
+
+*   If the state is expressed as a single value, immediately notify the app of
+    the latest value. For instance, if the app is registered to listen to screen
+    brightness changes, notify the app of the current screen brightness upon the
+    app being unfrozen, rather than wait for the next actual screen brightness
+    value change.
+
+*   If the state is expressed as multiple stateful objects, notify the app of
+    objects removed, objects added, and objects changed (in this order). For
+    instance, consider an API to listen to wifi networks available. When
+    catching up the app on the current wifi networks available upon the app
+    exiting the cached state, notify the app of previously-available networks
+    that are now unavailable, then notify of still-available networks whose
+    state had changed, then notify of newly-available networks. If there were
+    networks that became available then unavailable while the app was in the
+    cached state, don't notify the app of those - it's the intended outcome for
+    the app to have missed state transitions that happened while it was cached.
 
 ## Developer expectations for suspending APIs
 
