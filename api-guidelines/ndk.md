@@ -577,12 +577,12 @@ from being written in C++ (Jetpack libraries may use C++ in headers).
 
 **Inline code cannot use `__builtin_available`.** Using `__builtin_available`
 instead of `dlopen`/`dlsym` only works if
-`__ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__` is set. At the time of writing, that
-configuration is not supported for apps. There are no plans to ever remove the
-current behavior, nor to make `__ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__` the
-default, as there are tradeoffs involved that must be made by the app developer.
-As such, inline code must always work in both configurations, and the only way
-to do that is with `dlopen`/`dlsym`.
+`__ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__` is set. There are no plans to ever
+remove the current behavior, nor to make
+`__ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__` the default, as there are tradeoffs
+involved that must be made by the app developer. As such, inline code must
+always work in both configurations, and the only way to do that is with
+`dlopen`/`dlsym`.
 
 ## Error Handling <a name="error-handling"></a>
 
