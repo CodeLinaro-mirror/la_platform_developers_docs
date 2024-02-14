@@ -297,6 +297,9 @@ the NDK documentation. **API authors do not need to manually update DAC.**
     strongly preferred and any other choice should come with significant
     justification.
 
+    If there is no encoding because the data is a string of arbitrary bytes, use
+    `uint8_t*` instead of `char*`. `char*` should only be used for text.
+
 6.  For NDK APIs, **documentation must be in Doxygen syntax.** To appear on DAC,
     all documentation (including `@file`) must be contained by a `@defgroup` or
     `@addtogroup` block.
