@@ -269,7 +269,10 @@ public class TypeBuilder<T extends TypeBuilder<T>> extends Builder<T> {
 
 To ensure consistent builder creation through Android API surface, all the
 builders *must* be created through a constructor and not a static creator
-method.
+method. For Kotlin-based APIs, the `Builder` must be public even if Kotlin users
+are expected to implicitly leverage the builder through a factory method/DSL
+style creation mechanism. Libraries **must not** use `@PublishedApi internal` to
+selectively hide the `Builder` class constructor from Kotlin clients.
 
 ```java {.bad}
 public class Tone {
