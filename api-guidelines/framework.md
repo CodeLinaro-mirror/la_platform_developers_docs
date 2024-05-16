@@ -182,13 +182,12 @@ APIs themselves, the compiler inlines the constants and only the (now useless)
 values remain in the annotation's API stub (for the platform) or JAR (for
 libraries).
 
-As such, usages of these annotations must be marked `@hide` in the platform or
-`@hide` and `RestrictTo.Scope.LIBRARY)` in libraries. They must be marked
-`@Retention(RetentionPolicy.SOURCE)` in both cases to ensure they do not appear
-in API stubs or JARs.
+As such, usages of these annotations must be marked with the `@hide` docs
+annotation in the platform or `@RestrictTo.Scope.LIBRARY)` code annotation in
+libraries. They must be marked `@Retention(RetentionPolicy.SOURCE)` in both
+cases to ensure they do not appear in API stubs or JARs.
 
 ```java
-/** @hide */
 @RestrictTo(RestrictTo.Scope.LIBRARY)
 @Retention(RetentionPolicy.SOURCE)
 @IntDef({
