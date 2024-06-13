@@ -486,7 +486,7 @@ Builder methods names should use `setFoo()` / `addFoo()` / `clearFoo()` style.
 
 A builder's `build()` method is expected to return a non-null instance of the
 constructed object. In the event that the object cannot be created due to
-invalid parameters, validation can be deferred to the build method and 
+invalid parameters, validation can be deferred to the build method and
 an `IllegalStateException` should be thrown.
 
 ### Do not expose internal locks <a name="avoid-synchronized"></a>
@@ -588,6 +588,23 @@ suffix:
 // property:
 void setWiFiRoamingSettingEnabled(boolean enabled)
 boolean isWiFiRoamingSettingEnabled()
+```
+
+Similarly, methods that indicate the dependency on other behaviors or features
+may use *is* prefix and *Supported* / *Required* suffix:
+
+```java {.good}
+// "Supported" describes whether this API would work on devices that support
+// multiple users. The API "supports" multi-user:
+void setMultiUserSupported(boolean supported)
+boolean isMultiUserSupported()
+```
+
+```java {.good}
+// "Required" describes whether this API depends on devices that support
+// multiple users. The API "requires" multi-user:
+void setMultiUserRequired(boolean required)
+boolean isMultiUserRequired()
 ```
 
 Generally, method names should be written as questions that are answered by the
