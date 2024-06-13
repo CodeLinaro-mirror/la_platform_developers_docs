@@ -26,11 +26,11 @@ intended usage patterns would have a prohibitive performance impact.
 If a time value expresses the duration of time involved, name the parameter
 “duration”, not “time”.
 
-```java {.bad}
+```java {.bad .no-copy}
 ValueAnimator.setTime(java.time.Duration);
 ```
 
-```java {.good}
+```java {.good .no-copy}
 ValueAnimator.setDuration(java.time.Duration);
 ```
 
@@ -63,23 +63,23 @@ Methods should also be annotated apporiately with their unit and time base:
 
 Primitive time parameters or return values should use `long`, not `int`.
 
-```java {.bad}
+```java {.bad .no-copy}
 ValueAnimator.setDuration(@DurationMillisLong long);
 ```
 
-```java {.good}
+```java {.good .no-copy}
 ValueAnimator.setDurationNanos(long);
 ```
 
 #### Methods expressing units of time should prefer non-abbreviated shorthand for unit names <a name="time-abbreviations"></a>
 
-```java {.bad}
+```java {.bad .no-copy}
 public void setIntervalNs(long intervalNs);
 
 public void setTimeoutUs(long timeoutUs);
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public void setIntervalNanos(long intervalNanos);
 
 public void setTimeoutMicros(long timeoutMicros);
@@ -107,7 +107,7 @@ For all methods expressing a unit of measurement *other* than time, prefer
 CamelCased
 [SI unit prefixes](https://en.wikipedia.org/wiki/International_System_of_Units#Units_and_prefixes).
 
-```java {.good}
+```java {.good .no-copy}
 public  long[] getFrequenciesKhz();
 
 public  float getStreamVolumeDb();
@@ -118,13 +118,13 @@ public  float getStreamVolumeDb();
 If you have overloads of a method with optional parameters, keep those
 parameters at the end and keep consistent ordering with the other parameters:
 
-```java {.bad}
+```java {.bad .no-copy}
 public int doFoo(boolean flag);
 
 public int doFoo(int id, boolean flag);
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public int doFoo(boolean flag);
 
 public int doFoo(boolean flag, int id);
@@ -157,7 +157,7 @@ See
 [Function overloads for defaults](https://developer.android.com/kotlin/interop#function_overloads_for_defaults)
 in the official Kotlin-Java interop guide for more details.
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 class Greeting @JvmOverloads constructor(
   loudness: Int = 5
 ) {
@@ -178,7 +178,7 @@ Parameters that specify flags and other options are less important than those
 that describe the object that is being acted upon. If there is a completion
 callback, put it last.
 
-```java {.bad}
+```java {.bad .no-copy}
 public void openFile(int flags, String name);
 
 public void openFileAsync(OnFileOpenedListener listener, String name, int flags);
@@ -186,7 +186,7 @@ public void openFileAsync(OnFileOpenedListener listener, String name, int flags)
 public void setFlags(int mask, int flags);
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public void openFile(String name, int flags);
 
 public void openFileAsync(String name, int flags, OnFileOpenedListener listener);
@@ -212,7 +212,7 @@ Kotlin-sourced classes should prefer `@JvmOverloads`-annotated constructors with
 default arguments over Builders, but may choose to improve usabilty for Java
 clients by also providing Builders in the cases outlined above.
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 class Tone @JvmOverloads constructor(
   val duration: Long = 1000,
   val frequency: Int = 2600,
@@ -231,7 +231,7 @@ Builder classes must enable method chaining by returning the Builder object
 should be passed as arguments -- do not return a different object’s builder. For
 example:
 
-```java {.bad}
+```java {.bad .no-copy}
 public static class Builder {
   public void setDuration(long);
   public void setFrequency(int);
@@ -240,7 +240,7 @@ public static class Builder {
 }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public class Tone {
   public static class Builder {
     public Builder setDuration(long);
@@ -254,7 +254,7 @@ public class Tone {
 In rare cases where a base builder class must support extension, use a generic
 return type:
 
-```java {.good}
+```java {.good .no-copy}
 public abstract class Builder<T extends Builder<T>> {
   abstract T setValue(int);
 }
@@ -274,7 +274,7 @@ are expected to implicitly leverage the builder through a factory method/DSL
 style creation mechanism. Libraries **must not** use `@PublishedApi internal` to
 selectively hide the `Builder` class constructor from Kotlin clients.
 
-```java {.bad}
+```java {.bad .no-copy}
 public class Tone {
   public static Builder builder();
   public static class Builder {
@@ -282,7 +282,7 @@ public class Tone {
 }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public class Tone {
   public static class Builder {
     public Builder();
@@ -308,7 +308,7 @@ Builders *may* include a copy constructor to create a new builder instance from
 an existing builder or built object. They *should not* provide alternative
 methods for creating builder instances from existing builders or build objects.
 
-```java {.bad}
+```java {.bad .no-copy}
 public class Tone {
   public static class Builder {
     public Builder clone();
@@ -318,7 +318,7 @@ public class Tone {
 }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public class Tone {
   public static class Builder {
     public Builder(Builder original);
@@ -333,7 +333,7 @@ Resetting is essential if a new instance of a builder may be created from an
 existing instance. If no copy constructor is available, then the builder may
 have either `@Nullable` or `@NonNullable` arguments.
 
-```java {.good}
+```java {.good .no-copy}
 public static class Builder {
   public Builder(Builder original);
   public Builder setObjectValue(@Nullable Object value);
@@ -348,7 +348,7 @@ in Kotlin, which utilizes default arguments instead of builders and overloads.
 Additionally, `@Nullable` setters will match them with their getters, which must
 be `@Nullable` for optional properties.
 
-```java {.bad}
+```java {.bad .no-copy}
 Value createValue(@Nullable OptionalValue optionalValue) {
   Value.Builder builder = new Value.Builder();
   if (optionalValue != null) {
@@ -358,7 +358,7 @@ Value createValue(@Nullable OptionalValue optionalValue) {
 }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 Value createValue(@Nullable OptionalValue optionalValue) {
   return new Value.Builder()
     .setOptionalValue(optionalValue);
@@ -376,14 +376,14 @@ Value createValue() {
 
 Common usage in Kotlin:
 
-```kotlin {.bad}
+```kotlin {.bad .no-copy}
 fun createValue(optionalValue: OptionalValue? = null) =
   Value.Builder()
     .apply { optionalValue?.let { setOptionalValue(it) } }
     .build()
 ```
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 fun createValue(optionalValue: OptionalValue? = null) =
   Value.Builder()
     .setOptionalValue(optionalValue)
@@ -393,7 +393,7 @@ fun createValue(optionalValue: OptionalValue? = null) =
 The default value (if the setter is not called), and the meaning of `null`, must
 be properlty documented in both the setter and the getter.
 
-```java
+```java {.no-copy}
 /**
  * ...
  *
@@ -412,7 +412,7 @@ following scenarios works better for your expected use case:
 1.  The built object should be immediately usable, thus setters *should* be
     provided for *all* relevant properties whether mutable or immutable.
 
-    ```java {.good}
+    ```java {.good .no-copy}
     map.put(key, new Value.Builder(requiredValue)
         .setImmutableProperty(immutableValue)
         .setUsefulMutableProperty(usefulValue)
@@ -422,7 +422,7 @@ following scenarios works better for your expected use case:
 2.  Some additional calls may need to be made before the built object can be
     useful, thus setters *should not* be provided for mutable properties.
 
-    ```java {.good}
+    ```java {.good .no-copy}
     Value v = new Value.Builder(requiredValue)
         .setImmutableProperty(immutableValue)
         .build();
@@ -434,7 +434,7 @@ following scenarios works better for your expected use case:
 
 Don't mix the two scenarios.
 
-```java {.bad}
+```java {.bad .no-copy}
 Value v = new Value.Builder(requiredValue)
     .setImmutableProperty(immutableValue)
     .setUsefulMutableProperty(usefulValue)
@@ -450,7 +450,7 @@ Getter should be on the built object, not the builder.
 
 #### Builder setters *must* have corresponding getters on the built class <a name="builders-symmetric-setters"></a>
 
-```java {.bad}
+```java {.bad .no-copy}
 public class Tone {
   public static class Builder {
     public Builder setDuration(long);
@@ -461,7 +461,7 @@ public class Tone {
 }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public class Tone {
   public static class Builder {
     public Builder setDuration(long);
@@ -498,11 +498,11 @@ class starts using it for locking purposes.
 
 Instead, perform any required locking against an internal, private object.
 
-```java {.bad}
+```java {.bad .no-copy}
 public synchronized void doThing() { ... }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 private final Object mThingLock = new Object();
 
 public void doThing() {
@@ -521,7 +521,7 @@ are answered by the return value.
 Java boolean accessor methods should follow a `set`/`is` naming scheme and
 fields should prefer `is`, as in:
 
-```java {.good}
+```java {.good .no-copy}
 // Visibility is a direct property. The object "is" visible:
 void setVisible(boolean visible);
 boolean isVisible();
@@ -536,7 +536,7 @@ final boolean isAvailable;
 Using `set`/`is` for Java accessor methods or `is` for Java fields will allow
 them to be used as properties from Kotlin:
 
-```kotlin
+```kotlin {.no-copy}
 obj.isVisible = true
 obj.isFactoryResetProtectionEnabled = false
 if (!obj.isAvailable) return
@@ -546,7 +546,7 @@ Properties and accessor methods should generally use positive naming, e.g.
 `Enabled` rather than `Disabled`. Using negative terminology inverts the meaning
 of `true` and `false` and makes it more difficult to reason about behavior.
 
-```java {.bad}
+```java {.bad .no-copy}
 // Passing false here is a double-negative.
 void setFactoryResetProtectionDisabled(boolean disabled);
 ```
@@ -555,7 +555,7 @@ In cases where the boolean describes inclusion or ownership of a property, you
 may use *has* rather than *is*; however, this will *not* work with Kotlin
 property syntax:
 
-```java {.good}
+```java {.good .no-copy}
 // Transient state is an indirect property used to track state
 // related to the object. The object is not transient; rather,
 // the object "has" transient state associated with it:
@@ -565,7 +565,7 @@ boolean hasTransientState();
 
 Some alternative prefixes that may be more suitable include *can* and *should*:
 
-```java {.good}
+```java {.good .no-copy}
 // "Can" describes a behavior that the object may provide,
 // and here is more concise than setRecordingEnabled or
 // setRecordingAllowed. The object "can" record:
@@ -582,7 +582,7 @@ boolean shouldFitWidth();
 Methods that toggle behaviors or features may use the *is* prefix and *Enabled*
 suffix:
 
-```java {.good}
+```java {.good .no-copy}
 // "Enabled" describes the availability of a property, and is
 // more appropriate here than "can use" or "should use" the
 // property:
@@ -593,14 +593,14 @@ boolean isWiFiRoamingSettingEnabled()
 Similarly, methods that indicate the dependency on other behaviors or features
 may use *is* prefix and *Supported* / *Required* suffix:
 
-```java {.good}
+```java {.good .no-copy}
 // "Supported" describes whether this API would work on devices that support
 // multiple users. The API "supports" multi-user:
 void setMultiUserSupported(boolean supported)
 boolean isMultiUserSupported()
 ```
 
-```java {.good}
+```java {.good .no-copy}
 // "Required" describes whether this API depends on devices that support
 // multiple users. The API "requires" multi-user:
 void setMultiUserRequired(boolean required)
@@ -624,7 +624,7 @@ for the getter method name, the property name itself is used as the getter.
 Therefore, **prefer naming `Boolean` properties with an `is` prefix** in order
 to follow the naming guideline above:
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 var isVisible: Boolean
 ```
 
@@ -632,7 +632,7 @@ If your property is one of the aforementioned exceptions and begins with an
 appropriate prefix, use the `@get:JvmName` annotation on the property to
 manually specify the appropriate name:
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 @get:JvmName("hasTransientState")
 var hasTransientState: Boolean
 
@@ -654,7 +654,7 @@ Two setter methods should be provided: one that takes a full bitstring and
 overwrites all existing flags and another that takes a custom bitmask to allow
 more flexibility.
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * Sets the state of all scroll indicators.
  * <p>
@@ -697,7 +697,7 @@ public void setScrollIndicators(@ScrollIndicators int indicators, @ScrollIndicat
 
 One getter should be provided to obtain the full bitmask.
 
-```
+```java {.no-copy}
 /**
  * Returns a bitmask representing the enabled scroll indicators.
  * <p>
@@ -759,7 +759,7 @@ including the `System.identityHashCode` of your object in its `toString()`
 output will make it very unlikely that two different objects will have equal
 `toString()` output.
 
-```java
+```java {.no-copy}
 @Override
 public String toString() {
   return getClass().getSimpleName() + "@" + Integer.toHexString(System.identityHashCode(this)) + " {mFoo=" + mFoo + "}";
@@ -777,13 +777,13 @@ values, e.g. by constructing new objects.
 When the method will create an object to return, make that clear in the method
 name.
 
-```java {.bad}
+```java {.bad .no-copy}
 public FooThing getFooThing() {
   return new FooThing();
 }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public FooThing createFooThing() {
   return new FooThing();
 }
@@ -796,7 +796,7 @@ content passed across user boundaries is represented as `content://` `Uri`s. To
 enable processing of various data sources, APIs which accept `File` objects
 should also accept `InputStream` and/or `OutputStream`.
 
-```java {.good}
+```java {.good .no-copy}
 public void setDataSource(File file)
 public void setDataSource(InputStream stream)
 ```
@@ -806,12 +806,12 @@ public void setDataSource(InputStream stream)
 If you need to communicate missing or null values, consider using `-1`,
 `Integer.MAX_VALUE`, or `Integer.MIN_VALUE`.
 
-```java {.bad}
+```java {.bad .no-copy}
 public java.lang.Integer getLength()
 public void setLength(java.lang.Integer)
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public int getLength()
 public void setLength(int value)
 ```
@@ -844,7 +844,7 @@ never be used in Kotlin APIs.
 **`@Nullable`**: Indicates that a given return value, parameter, or field can be
 null:
 
-```java {.good}
+```java {.good .no-copy}
 @Nullable
 public String getName()
 
@@ -857,7 +857,7 @@ most of Android's API methods are not consistently documented. Therefore we have
 a tri-state of "unknown, `@Nullable`, `@NonNull`" which is why `@NonNull` is
 part of the API guidelines.:
 
-```java {.good}
+```java {.good .no-copy}
 @NonNull
 public String getName()
 
@@ -890,7 +890,7 @@ There is an annotation for every type of resource, such as `@StringRes`,
 `@ColorRes`, and `@AnimRes`, in addition to the catch-all `@AnyRes`. For
 example:
 
-```java {.good}
+```java {.good .no-copy}
 public void setTitle(@StringRes int resId)
 ```
 
@@ -902,7 +902,7 @@ annotated appropriately with `@StringDef` or `@IntDef`. These annotations allow
 you to create a new annotation that you can use that works like a typedef for
 allowable parameters. For example:
 
-```java {.good}
+```java {.good .no-copy}
 /** @hide */
 @IntDef(prefix = {“NAVIGATION_MODE_”}, value = {
   NAVIGATION_MODE_STANDARD,
@@ -933,7 +933,7 @@ and throw an `IllegalArgumentException` if the parameter is not part of the
 The annotation can also specify that the constants are flags, and can be
 combined with &amp; and I:
 
-```java {.good}
+```java {.good .no-copy}
 /** @hide */
 @IntDef(flag = true, prefix = { “FLAG_” }, value = {
   FLAG_USE_LOGO,
@@ -957,7 +957,7 @@ values.
 values: `ACTIVITY_INTENT_ACTION`, `BROADCAST_INTENT_ACTION`, `SERVICE_ACTION`,
 `INTENT_CATEGORY`, `FEATURE`.
 
-```java {.good}
+```java {.good .no-copy}
 @SdkConstant(SdkConstantType.ACTIVITY_INTENT_ACTION)
 public static final String ACTION_CALL = "android.intent.action.CALL";
 ```
@@ -983,7 +983,7 @@ fun argument | non-null    | nullable \| non-null
 
 When methods are overloaded, prefer that all arguments are non-`null`.
 
-```java {.good}
+```java {.good .no-copy}
 public void startActivity(@NonNull Component component) { ... }
 public void startActivity(@NonNull Component component, @NonNull Bundle options) { ... }
 ```
@@ -993,7 +993,7 @@ should be non-`null` and clearing the property should be implemented as a
 separate method. This prevents "nonsense" calls where the developer must set
 trailing parameters even though they are not required.
 
-```java {.bad}
+```java {.bad .no-copy}
 public void setTitleItem(@Nullable IconCompat icon, @ImageMode mode)
 public void setTitleItem(@Nullable IconCompat icon, @ImageMode mode, boolean isLoading)
 
@@ -1001,7 +1001,7 @@ public void setTitleItem(@Nullable IconCompat icon, @ImageMode mode, boolean isL
 setTitleItem(null, MODE_RAW, false);
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public void setTitleItem(@NonNull IconCompat icon, @ImageMode mode)
 public void setTitleItem(@NonNull IconCompat icon, @ImageMode mode, boolean isLoading)
 public void clearTitleItem()
@@ -1014,7 +1014,7 @@ immutable, where applicable) container. In cases where `null` would be used to
 distinguish availability of a container, consider providing a separate `boolean`
 method.
 
-```java {.good}
+```java {.good .no-copy}
 @NonNull
 public Bundle getExtras() { ... }
 ```
@@ -1030,7 +1030,7 @@ nullability annotations. Failing to follow this guideline will defeat Kotlin's
 property syntax, and adding disagreeing nullability annotations to existing
 property methods is therefore a source-breaking change for Kotlin users.
 
-```java {.good}
+```java {.good .no-copy}
 @NonNull
 public Bundle getExtras() { ... }
 public void setExtras(@NonNull Bundle bundle) { ... }
@@ -1077,13 +1077,13 @@ annotation.
 The name of the method should always begin with the verb (e.g. `get`, `create`,
 `reload`, etc.), not the object you’re acting on.
 
-```java {.bad}
+```java {.bad .no-copy}
 public void tableReload() {
   mTable.reload();
 }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public void reloadTable() {
   mTable.reload();
 }
@@ -1136,14 +1136,14 @@ could be exploited by clients -- on purpose or by mistake -- to break the API's
 intended usage pattern, Java APIs should return a shallow copy of the
 collection.
 
-```java {.bad}
+```java {.bad .no-copy}
 @Nullable
 public PermissionInfo[] getGrantedPermissions() {
   return mPermissions;
 }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 @NonNull
 public Set<PermissionInfo> getGrantedPermissions() {
   if (mPermissions == null) {
@@ -1162,7 +1162,7 @@ behavior of when the contents of a previously returned collection can change
 must be documented and/or appeal to an appropriate established convention. For
 example:
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 /**
  * Returns a view of this object as a list of [Item]s.
  */
@@ -1179,14 +1179,14 @@ Both Kotlin and Java APIs are encouraged to use `vararg` in cases where the
 developer would be likely to create an array at the call site for the sole
 purpose of passing multiple, related parameters of the same type.
 
-```java {.bad}
+```java {.bad .no-copy}
 public void setFeatures(Feature[] features) { ... }
 
 // Developer code
 setFeatures(new Feature[]{Features.A, Features.B, Features.C});
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public void setFeatures(Feature... features) { ... }
 
 // Developer code
@@ -1201,7 +1201,7 @@ mutable array. API designers are *strongly encouraged* to create a defensive
 shallow copy of the array parameter in cases where it will be persisted to a
 field or anonymous inner class.
 
-```java {.good}
+```java {.good .no-copy}
 public void setValues(SomeObject... values) {
    this.values = Arrays.copyOf(values, values.length);
 }
@@ -1245,7 +1245,7 @@ original object is modified later, the new object will not reflect those
 changes. Similarly, if the *new* object is modified later, the *old* object will
 not reflect those changes.
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 fun Foo.toBundle(): Bundle = Bundle().apply {
     putInt(FOO_VALUE_KEY, value)
 }
@@ -1259,7 +1259,7 @@ extension function, `.asFoo()` decorates the receiver. A mutation in the
 original receiver object will be reflected in the object returned by `asFoo()`.
 A mutation in the new `Foo` object *may* be reflected in the original object.
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 fun <T> Flow<T>.asLiveData(): LiveData<T> = liveData {
     collect {
         emit(it)
@@ -1306,13 +1306,13 @@ has already happened or is in the process of happening.
 
 For example, if the method is called after a click action has been performed:
 
-```java
+```java {.no-copy}
 public void onClicked()
 ```
 
 However, if the method is responsible for performing the click action:
 
-```java
+```java {.no-copy}
 public boolean onClick()
 ```
 
@@ -1326,12 +1326,12 @@ the same package. When no such precedent exists, prefer add/remove.
 Methods involving registering or unregistering callbacks should specify the
 whole name of the callback type.
 
-```java {.good}
+```java {.good .no-copy}
 public void addFooCallback(@NonNull FooCallback callback);
 public void removeFooCallback(@NonNull FooCallback callback);
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public void registerFooCallback(@NonNull FooCallback callback);
 public void unregisterFooCallback(@NonNull FooCallback callback);
 ```
@@ -1356,7 +1356,7 @@ much anywhere outside the UI toolkit), it is strongly encouraged to include an
 `Executor` parameter as part of registration to allow the developer to specify
 the thread upon which the callbacks will be invoked.
 
-```java {.good}
+```java {.good .no-copy}
 public void registerFooCallback(
     @NonNull @CallbackExecutor Executor executor,
     @NonNull FooCallback callback)
@@ -1374,7 +1374,7 @@ argument in the parameter list. If the `Executor` is not provided, the callback
 should be invoked on the main thread using `Looper.getMainLooper()` and this
 should be documented on the associated overloaded method.
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * ...
  * Note that the callback will be executed on the main thread using
@@ -1393,7 +1393,7 @@ public void registerFooCallback(
 **`Executor` implementation gotchas:** Note that the following is a valid
 executor!
 
-```java
+```java {.no-copy}
 public class SynchronousExecutor implements Executor {
     @Override
     public void execute(Runnable r) {
@@ -1424,7 +1424,7 @@ restrictions will be much harder to support in the long term.
 **Exception for single callback**: when the nature of the events being reported
 calls for only supporting a single callback instance, use the following style:
 
-```java {.good}
+```java {.good .no-copy}
 public void setFooCallback(
     @NonNull @CallbackExecutor Executor executor,
     @NonNull FooCallback callback)
@@ -1490,7 +1490,7 @@ Multiple-method callbacks should prefer `interface` and use `default` methods
 when adding to previously-released interfaces. Previously, this guideline
 recommended `abstract class` due to the lack of `default` methods in Java 7.
 
-```java {.good}
+```java {.good .no-copy}
 public interface MostlyOptionalCallback {
   void onImportantAction();
   default void onOptionalInformation() {
@@ -1513,7 +1513,7 @@ same things a plain method call can do. Use `OutcomeReceiver` as the callback
 type when converting a blocking method that returns a result or throws an
 exception to a non-blocking async method:
 
-```java
+```java {.no-copy}
 interface FooType {
   // Before:
   public FooResult requestFoo(FooRequest request);
@@ -1534,7 +1534,7 @@ Using `OutcomeReceiver` for reporting async method results also affords a simple
 Kotlin `suspend fun` wrapper for async methods using the
 `Continuation.asOutcomeReceiver` extension from `androidx.core:core-ktx`:
 
-```kotlin
+```kotlin {.no-copy}
 suspend fun FooType.requestFoo(request: FooRequest): FooResult =
   suspendCancellableCoroutine { continuation ->
     requestFooAsync(request, Runnable::run, continuation.asOutcomeReceiver())
@@ -1577,7 +1577,7 @@ Consider using these generic interfaces, rather than creating new ones:
 SAM parameters should be placed last to enable idiomatic usage from Kotlin, even
 if the method is being overloaded with additional parameters.
 
-```java {.good}
+```java {.good .no-copy}
 public void schedule(Runnable runnable)
 
 public void schedule(int delay, Runnable runnable)

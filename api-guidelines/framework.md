@@ -95,7 +95,7 @@ don’t accidentally persist security or policy decisions.
 If you know the other side of a `Binder` call is the system process, this simple
 boilerplate code is the best-practice:
 
-```java {.good}
+```java {.good .no-copy}
 try {
     ...
 } catch (RemoteException e) {
@@ -123,7 +123,7 @@ guarantees provided by the `Object` class and difficulties inherent in extending
 classes that use `clone()`. Instead, use a copy constructor that takes an object
 of the same type.
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * Constructs a shallow copy of {@code other}.
  */
@@ -133,7 +133,7 @@ public Foo(Foo other)
 Classes that rely on a Builder for construction should consider adding a Builder
 copy constructor to allow modifications to the copy.
 
-```java {.good}
+```java {.good .no-copy}
 public class Foo {
     public static final class Builder {
         /**
@@ -187,7 +187,7 @@ annotation in the platform or `@RestrictTo.Scope.LIBRARY)` code annotation in
 libraries. They must be marked `@Retention(RetentionPolicy.SOURCE)` in both
 cases to ensure they do not appear in API stubs or JARs.
 
-```java
+```java {.no-copy}
 @RestrictTo(RestrictTo.Scope.LIBRARY)
 @Retention(RetentionPolicy.SOURCE)
 @IntDef({
@@ -251,7 +251,7 @@ Classes bound to a `Context`, such as anything returned from
 `Context.getSystemService()` should use the user bound to the `Context` instead
 of exposing members that target specific users.
 
-```java {.good}
+```java {.good .no-copy}
 class FooManager {
   Context mContext;
 
@@ -261,7 +261,7 @@ class FooManager {
 }
 ```
 
-```java {.bad}
+```java {.bad .no-copy}
 class FooManager {
   Context mContext;
 
@@ -289,18 +289,18 @@ represent a single user, such as `UserHandle.ALL`.
 `UserHandle` is preferred to ensure type safety and avoid conflating user IDs
 with uids.
 
-```java {.good}
+```java {.good .no-copy}
 Foobar getFoobarForUser(UserHandle user);
 ```
 
-```java {.bad}
+```java {.bad .no-copy}
 Foobar getFoobarForUser(int userId);
 ```
 
 Where unavoidable, `int`s representing a user ID must be annotated with
 `@UserIdInt`.
 
-```java
+```java {.no-copy}
 Foobar getFoobarForUser(@UserIdInt int user);
 ```
 
