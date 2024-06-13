@@ -102,7 +102,7 @@ Mainline modules containing APKs may define (custom) permissions in their APK
 If the defined permission is only used internally within a module, its
 permission name should be prefixed with the APK package name, e.g.:
 
-```xml
+```xml {.no-copy}
 <permission
     android:name="com.android.permissioncontroller.permission.MANAGE_ROLES_FROM_CONTROLLER"
     android:protectionLevel="signature" />
@@ -114,7 +114,7 @@ to other apps, its permission name should be prefixed with "android.permission."
 signal it's a platform API from a module while avoiding any naming conflicts,
 e.g.:
 
-```xml
+```xml {.no-copy}
 <permission
     android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED"
     android:label="@string/active_calories_burned_read_content_description"

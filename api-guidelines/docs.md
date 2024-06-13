@@ -19,7 +19,7 @@ In cases where a method takes no parameters, has no special considerations, and
 simply returns what the method name says it does, the `@return` may be omitted
 and docs may be written similar to:
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * Returns the priority of the thread.
  */
@@ -34,14 +34,14 @@ tags (e.g., `@see` and `{@link foo}`), not just plain-text words.
 
 For:
 
-```java
+```java {.no-copy}
 public static final int FOO = 0;
 public static final int BAR = 1;
 ```
 
 Follow:
 
-```java {.bad}
+```java {.bad .no-copy}
 /**
  * Sets value to one of FOO or <code>BAR</code>.
  *
@@ -50,7 +50,7 @@ Follow:
 public void setValue(int value) { ... }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * Sets value to one of {@link ##FOO} or {@link ##BAR}.
  *
@@ -82,7 +82,7 @@ Parameter and return value summaries should start with a lowercase character and
 contain only a single sentence fragment. If you have additional information that
 extends beyond a single sentence, move it to the method javadoc body.
 
-```java {.bad}
+```java {.bad .no-copy}
 /**
  * @param e The element to be appended to the list. This must not be
  *       null. If the list contains no entries, this element will
@@ -91,7 +91,7 @@ extends beyond a single sentence, move it to the method javadoc body.
  */
 ```
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * @param e element to be appended to this list, must be non-{@code null}
  * @return {@code true} on success, {@code false} otherwise
@@ -116,7 +116,7 @@ example `IllegalArgumentException` or `IllegalStateException`, the exception
 must be documented with an explanation of why the exception is thrown. The
 thrown exception should also indicate why it was thrown.
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * ...
  * @throws IOException If it cannot find the schema for {@code toVersion}
@@ -133,7 +133,7 @@ public SupportSQLiteDatabase runMigrationsAndValidate(String name, int version,
   // ...
 ```
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 /**
  * ...
  * @throws IOException If something goes wrong reading the file, such as a bad
@@ -206,7 +206,7 @@ Javadocs will be rendered in HTML, so format them accordingly:
 *   Alternatively, you can leave raw brackets `<>` in your code snippet if you
     wrap the offending sections in `{@code foo}`. For example:
 
-    ```
+    ``` {.no-copy}
     <pre>{@code <manifest>}</pre>
     ```
 

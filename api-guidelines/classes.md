@@ -42,7 +42,7 @@ implementation, abstract classes *must* be used.
 In both cases, API designers may choose to leave a single method abstract to
 simplify usage as a lambda.
 
-```java {.good}
+```java {.good .no-copy}
 public interface AnimationEndCallback {
   // Always called, must be implemented.
   public void onFinished(Animation anim);
@@ -57,11 +57,11 @@ public interface AnimationEndCallback {
 For example, classes which extend `Service` should be named `FooService` for
 clarity.
 
-```java {.bad}
+```java {.bad .no-copy}
 public class IntentHelper extends Service {}
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public class IntentService extends Service {}
 ```
 
@@ -106,7 +106,7 @@ AIDL interface is also the public API.
 
 For example, instead of exposing `FooService` as a public API directly:
 
-```java {.bad}
+```java {.bad .no-copy}
 // BAD: Public API generated from IFooService.aidl
 public class IFooService {
    public void doFoo(String foo);
@@ -115,7 +115,7 @@ public class IFooService {
 
 instead wrap the `Binder` interface inside a manager or other class:
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * @hide
  */
@@ -135,7 +135,7 @@ be kept simple and convenient overloads added to the public API. And the
 wrapping layer can be used to handle other backwards-compatibility concerns as
 the implementation evolves, as well:
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * @hide
  */
@@ -174,13 +174,13 @@ used in public API. One common use-case is to use a `Binder` or `IBinder` as a
 token because it has identity semantics. Instead of using a raw `Binder` object
 use a wrapper token class instead.
 
-```java{.bad}
+```java {.bad .no-copy}
 public final class IdentifiableObject {
   public Binder getToken() {...}
 }
 ```
 
-```java{.good}
+```java {.good .no-copy}
 public final class IdentifiableObjectToken {
   /**
    * @hide
@@ -216,7 +216,7 @@ making it hard to use with asynchronous code.
 In **platform code**, prefer a combination of a completion callback, `Executor`,
 and if the API supports cancellation `CancellationSignal`.
 
-```java {.good}
+```java {.good .no-copy}
 public void asyncLoadFoo(android.os.CancellationSignal cancellationSignal,
     Executor callbackExecutor,
     android.os.OutcomeReceiver<FooResult, Throwable> callback);
@@ -224,13 +224,13 @@ public void asyncLoadFoo(android.os.CancellationSignal cancellationSignal,
 
 In **libraries and apps**, prefer Guava's `ListenableFuture`.
 
-```java {.good}
+```java {.good .no-copy}
 public com.google.common.util.concurrent.ListenableFuture<Foo> asyncLoadFoo();
 ```
 
 If you are **targeting Kotlin**, prefer `suspend` functions.
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 suspend fun asyncLoadFoo(): Foo
 ```
 
@@ -245,7 +245,7 @@ For optional primitives, use paired `has` and `get` methods. If the value isn't
 set (i.e., `has` returns `false`), the `get` method should throw an
 `IllegalStateException`.
 
-```java {.good}
+```java {.good .no-copy}
 public boolean hasAzimuth() { ... }
 public int getAzimuth() {
   if (!hasAzimuth()) {
@@ -262,7 +262,7 @@ constants or static methods, or otherwise non-instantiable classes should
 include at least one private constructor to prevent instantiation via the
 default no-arg constructor.
 
-```java {.good}
+```java {.good .no-copy}
 public final class Log {
   // Not instantiable.
   private Log() {}
@@ -292,7 +292,7 @@ subsequent calls.
 The object returned by `getInstance()` should be a private implementation of the
 abstract base class.
 
-```kotlin {.bad}
+```kotlin {.bad .no-copy}
 class Singleton private constructor(...) {
   companion object {
     private val _instance: Singleton by lazy { Singleton(...) }
@@ -304,7 +304,7 @@ class Singleton private constructor(...) {
 }
 ```
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 abstract class SingleInstance private constructor(...) {
   companion object {
     private val _instance: SingleInstance by lazy { SingleInstanceImp(...) }
@@ -365,7 +365,7 @@ a field is exposed as a public field, mark that field `final`.
 
 Do not reference internal field names in public API.
 
-```java {.bad}
+```java {.bad .no-copy}
 public int mFlags;
 ```
 
@@ -382,12 +382,12 @@ These are rules about public constants.
 “Flags” implies bits that can be combined into some union value. If this is not
 the case, do not call the variable/constant `flag`.
 
-```java {.bad}
+```java {.bad .no-copy}
 public static final int FLAG_SOMETHING = 2;
 public static final int FLAG_SOMETHING = 3;
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public static final int FLAG_PRIVATE = 1 << 2;
 public static final int FLAG_PRESENTATION = 1 << 3;
 ```
@@ -400,11 +400,11 @@ information on defining public flag constants.
 All words in the constant should be capitalized and multiple words should be
 separated by `_`. For example:
 
-```java {.bad}
+```java {.bad .no-copy}
 public static final int fooThing = 5
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public static final int FOO_THING = 5
 ```
 
@@ -423,13 +423,13 @@ with `BIND_`.
 String constant values should be consistent with the constant name itself, and
 should generally be scoped to the package or domain. For example:
 
-```java {.bad}
+```java {.bad .no-copy}
 public static final String FOO_THING = “foo”
 ```
 
 is neither named consistently nor appropriately scoped. Instead, consider:
 
-```java {.good}
+```java {.good .no-copy}
 public static final String FOO_THING = “android.fooservice.FOO_THING”
 ```
 
@@ -439,7 +439,7 @@ Open Source Project.
 Intent actions and extras, as well as Bundle entries, should be namespaced using
 the package name they are defined within.
 
-```java {.good}
+```java {.good .no-copy}
 package android.foo.bar {
   public static final String ACTION_BAZ = “android.foo.bar.action.BAZ”
   public static final String EXTRA_BAZ = “android.foo.bar.extra.BAZ”
@@ -455,7 +455,7 @@ package android.foo.bar {
 Related constants should all start with the same prefix. For example, for a set
 of constants to use with flag values:
 
-```java {.bad}
+```java {.bad .no-copy}
 public static final int SOME_VALUE = 0x01;
 
 public static final int SOME_OTHER_VALUE = 0x10;
@@ -463,7 +463,7 @@ public static final int SOME_OTHER_VALUE = 0x10;
 public static final int SOME_THIRD_VALUE = 0x100;
 ```
 
-```java {.good}
+```java {.good .no-copy}
 public static final int FLAG_SOME_VALUE = 0x01;
 
 public static final int FLAG_SOME_OTHER_VALUE = 0x10;
@@ -504,11 +504,11 @@ considered part of the API contract. If the value of a `MIN_FOO` or `MAX_FOO`
 constant could change in the future, consider making them dynamic methods
 instead.
 
-```java {.bad}
+```java {.bad .no-copy}
 CameraManager.MAX_CAMERAS
 ```
 
-```java {.good}
+```java {.good .no-copy}
 CameraManager.getMaxCameras()
 ```
 
@@ -521,7 +521,7 @@ consistent value. Consider the following scenario:
 
 Hypothetical SDK source:
 
-```java
+```java {.no-copy}
 // Added in API level 22
 public static final int STATUS_SUCCESS = 1;
 public static final int STATUS_FAILURE = 2;
@@ -533,7 +533,7 @@ public static final int STATUS_FAILURE_ABORT = 4;
 
 Hypothetical app with `targetSdkVersion="22"`:
 
-```java
+```java {.no-copy}
 if (result == STATUS_FAILURE) {
   // Oh no!
 } else {
@@ -549,7 +549,7 @@ will interpret this as success.
 Methods that return constants can safely handle cases like this by constraining
 their output to match the API level targeted by the app:
 
-```java {.good}
+```java {.good .no-copy}
 private int mapResultForTargetSdk(Context context, int result) {
   int targetSdkVersion = context.getApplicationInfo().targetSdkVersion;
   if (targetSdkVersion < 26) {
@@ -610,7 +610,7 @@ function (Kotlin) that returns a new object.
 When providing a `copy()` function in Kotlin, arguments must match the class's
 constructor and defaults must be populated using the object's current values.
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 class Typography(
   val labelMedium: TextStyle = TypographyTokens.LabelMedium,
   val labelSmall: TextStyle = TypographyTokens.LabelSmall

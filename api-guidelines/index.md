@@ -181,7 +181,7 @@ with `@JvmField` and
 [public functions](https://developer.android.com/kotlin/interop#companion_functions)
 with `@JvmStatic` to expose them directly on the containing class.
 
-```kotlin {.good}
+```kotlin {.good .no-copy}
 companion object {
   @JvmField val BIG_INTEGER_ONE = BigInteger.ONE
   @JvmStatic fun fromPointF(pointf: PointF) {
@@ -210,7 +210,7 @@ If you'd like to deprecate an XML element or attribute, you can add the
 `xs:annotation` marker, but you must continue to support any existing XML files
 by following the typical `@SystemApi` evolution lifecycle.
 
-```xml
+```xml {.no-copy}
 <xs:element name="foo">
     <xs:complexType>
         <xs:sequence>
@@ -232,7 +232,7 @@ would be an incompatible change.
 If you want to modify an existing type, the best-practice is to deprecate the
 old type and introduce a new type to replace it.
 
-```xml
+```xml {.no-copy}
 <!-- Original "sequence" value -->
 <xs:element name="foo">
     <xs:complexType>

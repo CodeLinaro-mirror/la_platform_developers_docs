@@ -62,7 +62,7 @@ docs annotation together when deprecating APIs. Your summary **must** include a
 migration strategy, which may link to a replacement API or explain why the API
 should not be used.
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * Simple version of ...
  *
@@ -78,7 +78,7 @@ APIs defined in XML and exposed in Java, including attributes and styleable
 properties exposed in the `android.R` class, **must** also be deprecated with a
 summary.
 
-```xml {.good}
+```xml {.good .no-copy}
 <!-- Attribute whether the accessibility service ...
      {@deprecated Not used by the framework}
  -->
@@ -130,7 +130,7 @@ that a corresponding compatibility API be added to a Jetpack library like
 We *do not* recommend deprecating APIs that are working as intended and will
 continue to work in future releases.
 
-```java {.bad}
+```java {.bad .no-copy}
 /**
  * ...
  * @deprecated Use {@link #doThing(int, Bundle)} instead.
@@ -145,7 +145,7 @@ public void doThing(int action, @Nullable Bundle extras) {
 }
 ```
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * ...
  * @deprecated No longer displayed in the status bar as of API 21.
@@ -188,7 +188,7 @@ Test coverage **must** be maintained, but the content of the tests may need to
 change to accomodate for behavioral changes. Tests must still ensure that
 existing callers do not crash at run time.
 
-```java {.good}
+```java {.good .no-copy}
 /**
  * Ringer volume. This is ...
  *
@@ -230,7 +230,7 @@ in most (>95%) cases. Discouraged APIs differ from deprecated APIs in that there
 exists a narrow critical use case that prevents deprecation. When marking an API
 as discouraged, an explanation and an alternative solution must be provided.
 
-```java {.good}
+```java {.good .no-copy}
 @Discouraged(message = "Use of this function is discouraged because resource
                         reflection makes it harder to perform build
                         optimizations and compile-time verification of code. It
@@ -259,7 +259,7 @@ applications. We've historically guarded these behavior changes based on the
 require using the App Compatibility Framework. Here's an example of how to
 implement a behavior change using this new framework:
 
-```java {.good}
+```java {.good .no-copy}
 import android.app.compat.CompatChanges;
 import android.compat.annotation.ChangeId;
 import android.compat.annotation.EnabledSince;
