@@ -148,8 +148,7 @@ Find the right balance for your use case.
 
 ## Eliminate redundant client calls
 
-If client code makes the same query to the server multiple times in a short span
-of time, consider reusing the results from previous calls.
+Clients may make the same query to the server multiple times in a short span:
 
 ```java {.bad .no-copy}
 public void executeAll(List<Operation> operations) throws SecurityException {
@@ -163,6 +162,8 @@ public void executeAll(List<Operation> operations) throws SecurityException {
   }
 }
 ```
+
+Consider reusing the results from previous calls:
 
 ```java {.good .no-copy}
 public void executeAll(List<Operation> operations) throws SecurityException {
@@ -313,9 +314,9 @@ above.
 You will find this page particularly helpful:
 [distribution of binder calls count on battery](https://pitot-autopush.corp.google.com/u/0/metric_detail/901?release=dogfood-group:Trunk%20Releases&comparison=target&device_view=standard_next&duration=28&timeline.hideSessionThreshold=0&feature=SAM_TABLES&appLaunches=2,4,3,5,6,7)
 
-Additionally, you can use the [go/trace-binder-spam] dashboard to find examples
-of binder spam from field traces. Once you found a spammed interface, you can
-open associated traces to find relevant anecdotes that you can study in detail.
+Additionally, you can use the go/trace-binder-spam dashboard to find examples of
+binder spam from field traces. Once you found a spammed interface, you can open
+associated traces to find relevant anecdotes that you can study in detail.
 
 ![Pitot binder calls count dashboard](pitot_binders_high_calls_count.png)
 
