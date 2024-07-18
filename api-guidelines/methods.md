@@ -874,6 +874,12 @@ return `null` under specific, obvious circumstances (e.g. `findViewById()`).
 Companion `@NotNull requireFoo()` methods that throw `IllegalArgumentException`
 should be added for developers who do not want to null check.
 
+**Interface methods:** new APIs should add the proper annotation when
+implementing interface methods, like `Parcelable.writeToParcel()` (i.e, that
+method in the implementing class should be
+`writeToParcel(@NonNull Parcel, int)`, not `writeToParcel(Parcel, int)`);
+existing APIs that are lacking the annotations don't need to be "fixed", though.
+
 ##### Nullability enforcement { #nullability }
 
 In Java, methods are **recommended** to perform input validation for `@NonNull`
