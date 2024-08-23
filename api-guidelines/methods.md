@@ -208,6 +208,23 @@ commonly used in Android for cases where:
     e.g. a verification step is required. Note that this level of complexity
     often indicates problems with the API's usability.
 
+Consider whether you need a builder. Builders are useful in an API surface if
+they are used to:
+
+-   Configure only a few of a potentially large set of optional creation
+    parameters
+-   Configure many different optional or required creation parameters, sometimes
+    of similar or matching types, where call sites could otherwise become
+    confusing to read or error-prone to write
+-   Configure the creation of an object incrementally, where several different
+    pieces of configuration code might each make calls on the builder as
+    implementation details
+-   Allow a type to grow by adding additional optional creation parameters in
+    future API versions
+
+If you have a type with three or fewer required parameters and no optional
+parameters you can almost always skip a builder and use a plain constructor.
+
 Kotlin-sourced classes should prefer `@JvmOverloads`-annotated constructors with
 default arguments over Builders, but may choose to improve usabilty for Java
 clients by also providing Builders in the cases outlined above.
