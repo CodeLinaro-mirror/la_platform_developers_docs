@@ -287,7 +287,7 @@ the NDK documentation. **API authors do not need to manually update DAC.**
 2.  **Thread-safe and thread-hostile objects/methods must be called out
     explicitly** as such.
 
-3.  **Object lifetime must be documented** for anything that’s not a standard
+3.  **Object lifetime must be documented** for anything that's not a standard
     new/free pair.
 
 4.  If ref counting is being used, **methods that acquire/release a reference
@@ -314,9 +314,9 @@ the NDK documentation. **API authors do not need to manually update DAC.**
     their build.gradle files. Non-NDK APIs should consider doing this as well.
 
 8.  Potential pending exceptions should be limited to runtime issues such as
-    `OutOfMemory``or`ClassCastException`` unless clearly documented what the
+    `OutOfMemory` or `ClassCastException` unless clearly documented what the
     other potential exceptions are and why they may occur (see also:
-    go/android-api-guidelines#throws )
+    go/android-api-guidelines#throws).
 
 ## ABI stability guidelines <a name="abi-stability"></a>
 
