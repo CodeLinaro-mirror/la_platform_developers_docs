@@ -457,7 +457,10 @@ Primitive types like long can have varying sizes. This can lead to issues on
     beginning the method part of the name regardless of the naming style of the
     backing implementation).
 
-4.  **Callbacks should follow a `AClassName_CallbackType` naming convention.**
+4.  **Callbacks should follow a `AClassName_callbackNameCallback` naming
+    convention.**
+
+    Include the "Callback" suffix.
 
 5.  **“Nested” classes should also follow a `AClassName_SubType` naming
     convention**
