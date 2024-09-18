@@ -211,7 +211,36 @@ not need any annotations; the guidelines in this section do not apply.
 
 ### NDK APIs must have CTS tests <a name="compatibilty-cts"></a>
 
-1.  All NDK APIs are required to be **covered by at least one CTS test**.
+1.  All APIs must be covered by the appropriate test suite (e.g. CTS for NDK
+    APIs).
+
+    1.  Make a best-effort attempt to cover the API behavior thoroughly.
+
+    2.  Add query APIs if needed to test property-setting APIs with no other
+        observable behavior (and consider them either way if they may be useful
+        for developers). This is not a strict requirement, but is preferred
+        without a good reason not to.
+
+        For example:
+
+        ```c
+        typedef struct AFoo AFoo;
+
+        void AFoo_setBar(AFoo* _Nonnull foo, bool bar);
+        bool AFoo_getBar(const AFoo* _Nonnull foo);
+        void AFoo_act(const AFoo* _Nonnull foo);
+        ```
+
+        Whenever possible, a test should be written for `AFoo_setBar()` which
+        asserts a behavior change in `AFoo_act()`. When that is not possible
+        (for example, APIs which set hints for performance infrastructure often
+        aren't guaranteed to do anything other than set the hint flag),
+        `AFoo_getBar()` can be used to test `AFoo_setBar()` instead.
+
+    3.  Exceptions to testing requirements may be granted in the case of
+        infrastructure gaps, or on a case-by-case basis for test-hostile APIs.
+        In such cases there is still a requirement for a test which calls the
+        API even if no behavior can be asserted.
 
 2.  The CTS test **must be built against the NDK proper**
 
@@ -233,14 +262,10 @@ not need any annotations; the guidelines in this section do not apply.
     as documented, and the C++ wrapper could alter behavior. All exposed APIs
     must be tested directly.
 
-4.  Add query APIs if needed to test flag-setting APIs. This is not a strict
-    requirement, but is preferred without a good reason not to.
-
-Even
-    if the only test that can be written is a test that the API can be called,
-    that is still a valuable test because it proves that the API was exposed to
-    the NDK. Whenever possible though, the test should verify some observable
-    behavior, even if that means adding more APIs to query state.
+Even if the only test that can be written is a test that the API can be called,
+that is still a valuable test because it proves that the API was exposed to the
+NDK. Whenever possible though, the test should verify some observable behavior,
+even if that means adding more APIs to query state.
 
 ### APEX/mainline/systemapi must be covered by some other test suite <a name="compatibility-apex"></a>
 
