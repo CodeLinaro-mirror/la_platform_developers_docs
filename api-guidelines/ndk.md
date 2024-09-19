@@ -89,6 +89,9 @@ Jetpack C++ APIs are exempt from this rule. See go/jetpack-cpp-guidelines
 
 Mark methods with `__INTRODUCED_IN(<api_level>);`
 
+Note: Don't do this for types though. See
+[the rule for types and enums](#compatibilty-types-enums).
+
 Example:
 
 ```c++ {.good}
@@ -127,11 +130,15 @@ if (__builtin_available(android __ANDROID_API_R__,*)) {
     <api_level>`**. This makes opportunistic usage via `dlsym` or
     `__builtin_available()` harder to do.
 
-2.  Their **documentation should include what API level they were added** in
-    with a comment saying “Introduced in API `<number>`.” Note that the
-    documentation is not macro-replaced so should use the actual number instead
-    of the codename since that's what users need to know for their build.gradle
-    files.
+    They should not be annotated with `__INTRODUCED_IN()` either.
+
+2.  Documentation for individual enum values **should** include the first API
+    level that they were added, with a comment saying "Introduced in API
+    `<number>`."
+
+    Note that the documentation is not macro-replaced so should use the actual
+    number instead of the codename since that's what users need to know for
+    their build.gradle files.
 
 ### Export map must be tagged with the API level <a name="compatibilty-export-map"></a>
 
