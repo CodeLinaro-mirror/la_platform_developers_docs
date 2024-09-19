@@ -1546,6 +1546,26 @@ should have a matching
 unregisterThing(Thing)
 ```
 
+### Providing a request identifier.
+
+If it is reasonable for a developer to reuse a callback, provide an identifier
+object to tie the callback to the request.
+
+```java
+class RequestParameters {
+  public int getId() { ... }
+}
+
+class RequestExecutor {
+  public void executeRequest(
+    RequestParameters parameters,
+    Consumer<RequestParameters> onRequestCompletedListener) { ... }
+}
+```
+
+NOTE: The identifying object may come in different forms. In `View.onClick` the
+View that was clicked is returned through the callback.
+
 ### Multiple-method callback objects <a name="multi-method-callbacks"></a>
 
 Multiple-method callbacks should prefer `interface` and use `default` methods
