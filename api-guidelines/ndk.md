@@ -157,7 +157,7 @@ not need any annotations; the guidelines in this section do not apply.
     -   Note that all symbols not otherwise annotated are implicitly
         `introduced` in the `first_version` specified in the `ndk_library`. If
         not specified, the API is implicitly available in all supported OS
-        releases (currently back to API 19).
+        releases (currently back to API 21).
 
         For example, `libaaudio` was introduced in API 24, so any symbols that
         do not have another annotation will default to `introduced=24`.
