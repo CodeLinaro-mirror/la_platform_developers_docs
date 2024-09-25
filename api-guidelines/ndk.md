@@ -2,6 +2,13 @@
 
 Warning: Native APIs do not support feature flagging.
 
+## Get an API review
+
+Any change that alters the stable native API surface of Android needs API
+review. To get an API review, assign the CL to
+[android-ndk-api-council@google.com](http://g/android-ndk-api-council) and
+go/gwsq will automatically assign a reviewer.
+
 [TOC]
 
 ## API longevity
