@@ -475,7 +475,6 @@ Primitive types like long can have varying sizes. This can lead to issues on
 2.  **Typedef structs by default**, for example:
 
     ```c++ {.good}
-    struct AIBinder;
     typedef struct AIBinder AIBinder;
     ```
 
