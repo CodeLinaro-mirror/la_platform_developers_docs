@@ -263,6 +263,9 @@ not need any annotations; the guidelines in this section do not apply.
     as documented, and the C++ wrapper could alter behavior. All exposed APIs
     must be tested directly.
 
+Tip: Negative tests for APIs which abort on failure can still be tested using
+[death tests].
+
 Even if the only test that can be written is a test that the API can be called,
 that is still a valuable test because it proves that the API was exposed to the
 NDK. Whenever possible though, the test should verify some observable behavior,
@@ -447,17 +450,19 @@ Primitive types like long can have varying sizes. This can lead to issues on
 3.  **If libc has an existing preference, use that instead** (eg, use `pid_t` if
     you’re taking a process ID)
 
-4.  **Use `int32_t` or `int64_t` for enum params/returns that do not have an
-    explicit backing type.**
+4.  **Use `int32_t` or `int64_t` for legacy enum params/returns that do not have
+    an explicit backing type.**
 
-    -   The backing size of an enum is up to the compiler. As such, even if a
-        parameter or return value represents an enum use instead a fixed-type
-        like `int32_t`.
     -   New enums should define an explicit backing type for the enum to avoid
         this requirement.
     -   Old enums can adopt the old integer argument type as their backing type.
         New functions are then encouraged to use the enum directly. Existing
-        APIs are not encouraged to update their signatures, but may do so.
+        APIs may update their signatures, but are not required to do so (doing
+        so is especially helpful for Rust callers).
+    -   When an enum has no backing type and one cannot be added, the backing
+        type of an enum is up to the compiler. In those cases, even if a
+        parameter or return value represents an enum, use instead a fixed-type
+        like `int32_t`.
 
 5.  **Avoid `off_t`.**
 
@@ -635,21 +640,26 @@ or void if there is no output.**
 
 ### allocation/accessor methods {.numbered}
 
-**For allocation/accessor methods where the only meaningful failure is out of memory or similar, return the pointer and use NULL for errors.**
+**For allocation/accessor methods where there's only a single failure mode,
+return the pointer and use NULL for errors.**
 
-Example: only failure is `ENOMEM`: `AMediaDataSource* AMediaDataSource_new();`
+Examples:
 
-Example: only failure is not set: `ALooper* ALooper_forThread();`
+```c++
+// Returns NULL when OOM.
+AMediaDataSource* _Nullable AMediaDataSource_new();
+
+// Returns NULL when the calling thread has no assigned Looper.
+ALooper* _Nullable ALooper_forThread();
+```
+
+In both of these examples a `_Nonnull` return type and an implementation that
+aborts is also acceptable. Whichever you choose, document it.
 
 ### Methods with non-trivial error possibilities {.numbered}
 
-1. For methods with a non-trivial error possibility or multiple unique
-   error types, **use an error return value and use an output parameter to
-   return any results**
-
-4. For APIs where the only error possibility is the result of a trivial check,
-   such as a basic getter method where the only failure is a nullptr, do not
-   introduce an error handling path but instead abort on bad parameters.
+For methods with a non-trivial error possibility or multiple unique error types,
+**use an error return value and use an output parameter to return any results**
 
 ```c++ {.good}
 size_t AList_getSize(const AList*);
@@ -659,6 +669,21 @@ size_t AList_getSize(const AList*);
 status_t AList_getSize(const AList*, const size_t* outSize);
 ```
 
+### Abort for trivial programmer errors {.numbered}
+
+For APIs where the only error possibility is the result of a trivial check, such
+as passing `nullptr` to a `_Nonnull` argument, the implementation should `abort`
+rather than return an error.
+
+Tip: Such APIs can still be tested using [death tests].
+
+A common case where aborts should **not** be used is for invalid flags or enum
+values passed to an API that may have new valid inputs added in future releases.
+Developers should be able to pass new values to the API on an old device and
+receive a "not supported" error rather than needing to check for availability
+before making the call to avoid a crash.
+
+[death tests]: https://github.com/google/googletest/blob/main/docs/advanced.md#death-tests
 
 ### Include a quality abort message {.numbered}
 
@@ -711,8 +736,8 @@ If your implementation may raise exceptions, they must be caught and handled
 **If the API only allows for a single callback to be set, use
 “setCallback” terminology**
 
-In such a case, the `void*` must be passed to both the setCallback method
-as well as passed to the callback on invoke.
+In such a case, the `void*` context argument must be passed to both the
+`setCallback` method as well as passed to the callback when invoked.
 
 **To clear the callback, allow `setCallback` to take `NULL` to clear.**
 
@@ -721,12 +746,12 @@ as well as passed to the callback on invoke.
 **If the API allows for multiple callbacks to be set, use register/unregister
 terminology**
 
-In such a case, the `void*` is needed on registerCallback, invoke, and
-unregisterCallback.
+In such a case, the `void*` context argument is needed on `registerCallback` and
+`unregisterCallback` and must be passed to the callback when invoked.
 
-**Register & unregister must use the pair of function pointer + void* as
-the unique key**. As in, it must support registering the same function pointer
-with different void* userData.
+**Register & unregister must use the pair of function pointer + `void*` as the
+unique key**. In other words, multiple registrations of the same function
+pointer should be allowed with different `void*` user data.
 
 ## Nullability <a name="nullability"></a>
 
