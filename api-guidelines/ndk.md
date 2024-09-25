@@ -45,9 +45,6 @@ patterns emerge from future API reviews.
 
 ## Compatibility <a name="compatibility"></a>
 
-More information on these build requirements can be found at
-https://android.googlesource.com/platform/ndk/+/master/docs/PlatformApis.md
-
 ### Headers Must be C Compatible <a name="headers"></a>
 
 Even if it is not expected that C is ever used directly, C is the common
