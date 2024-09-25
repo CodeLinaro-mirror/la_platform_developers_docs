@@ -616,14 +616,15 @@ inline.
 Avoid using inlines wherever the implementation is complicated or would benefit
 from being written in C++ (Jetpack libraries may use C++ in headers).
 
-**Inline code cannot use `__builtin_available`.** Using `__builtin_available`
-instead of `dlopen`/`dlsym` only works if
-`__ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__` is set. There are no plans to ever
-remove the current behavior, nor to make
-`__ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__` the default, as there are tradeoffs
-involved that must be made by the app developer. As such, inline code must
-always work in both configurations, and the only way to do that is with
-`dlopen`/`dlsym`.
+**Inline code cannot use `__builtin_available()`.** Inlines which call other
+APIs should be marked with `__INTRODUCED_IN()` matching the APIs they call. This
+looks odd because an inline function is not actually "introduced" in any version
+of the OS, but doing so allows you to defer the choice between
+`__builtin_available()` and build-time guards to the caller. See
+[Avoiding repetition of API guards] for an example and further explanation.
+
+[Avoiding repetition of API guards]:
+    https://developer.android.com/ndk/guides/using-newer-apis#avoiding_repetition_of_api_guards
 
 ## Error Handling <a name="error-handling"></a>
 
