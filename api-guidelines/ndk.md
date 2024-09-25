@@ -734,8 +734,8 @@ If your implementation may raise exceptions, they must be caught and handled
 **If the API only allows for a single callback to be set, use
 “setCallback” terminology**
 
-In such a case, the `void*` must be passed to both the setCallback method
-as well as passed to the callback on invoke.
+In such a case, the `void*` context argument must be passed to both the
+`setCallback` method as well as passed to the callback when invoked.
 
 **To clear the callback, allow `setCallback` to take `NULL` to clear.**
 
@@ -744,12 +744,12 @@ as well as passed to the callback on invoke.
 **If the API allows for multiple callbacks to be set, use register/unregister
 terminology**
 
-In such a case, the `void*` is needed on registerCallback, invoke, and
-unregisterCallback.
+In such a case, the `void*` context argument is needed on `registerCallback` and
+`unregisterCallback` and must be passed to the callback when invoked.
 
-**Register & unregister must use the pair of function pointer + void* as
-the unique key**. As in, it must support registering the same function pointer
-with different void* userData.
+**Register & unregister must use the pair of function pointer + `void*` as the
+unique key**. In other words, multiple registrations of the same function
+pointer should be allowed with different `void*` user data.
 
 ## Nullability <a name="nullability"></a>
 
