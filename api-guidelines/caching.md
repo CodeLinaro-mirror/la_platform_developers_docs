@@ -133,6 +133,86 @@ adb shell dumpsys cacheinfo
     Enabled: true
   ...
 ```
+#### Fields:
+
+**Hits:**
+
+*   Definition: The number of times a requested piece of data was successfully
+    found within the cache.
+*   Significance: Indicates an efficient and fast retrieval of data, reducing
+    unnecessary data retrieval.
+*   Higher counts are generally better.
+
+**Clears:**
+
+*   Definition: The number of times the cache was cleared because of
+    invalidation.
+*   Reasons for Clearing:
+    *   Invalidation: Outdated data from the server.
+    *   Space Management: Making room for new data when the cache is full.
+*   High counts could indicate frequently changing data and potential
+    inefficiency.
+
+**Misses:**
+
+*   Definition: The number of times the cache failed to provide the requested
+    data.
+*   Causes:
+    *   Inefficient caching: Cache too small or not storing the right data.
+    *   Frequently changing data.
+    *   First-time requests.
+*   High counts suggest potential caching issues.
+
+**Skips:**
+
+*   Definition: Instances where the cache was not used at all, even though it
+    could have been.
+*   Reasons for Skipping:
+    *   "Corking": Specific to Android Package Manager updates, deliberately
+        turning off caching because of a high volume of calls during boot.
+    *   "Unset": Cache exists but not initialized. The nonce was unset, which
+        means the cache has never been invalidated.
+    *   "Bypass": Intentional decision to skip the cache.
+*   High counts indicate potential inefficiencies in cache usage.
+
+**Invalidates:**
+
+*   Definition: The process of marking cached data as outdated or stale.
+*   Significance: Ensures the system works with the most up-to-date data,
+    preventing errors and inconsistencies.
+*   Typically triggered by the server that owns the data.
+
+**Current Size:**
+
+*   Definition: The current amount of elements in cache.
+*   Significance: Indicates the cache's resource utilization and potential
+    impact on system performance.
+*   Higher values generally mean more memory is used by the cache.
+
+**Max Size:**
+
+*   Definition: The maximum amount of space allocated for the cache.
+*   Significance: Determines the cache's capacity and its ability to store data.
+*   Setting an appropriate max size helps balance cache efficacy with memory
+    usage. Once the maximum size is reached, a new element is added by evicting
+    the least-recently used element, which can indicate inefficiency.
+
+**High Water Mark:**
+
+*   Definition: The maximum size reached by the cache since its creation.
+*   Significance: Provides insights into peak cache usage and potential memory
+    pressure.
+*   Monitoring the high water mark can help identify potential bottlenecks or
+    areas for optimization.
+
+**Overflows:**
+
+*   Definition: The number of times the cache exceeded its max size and had to
+    evict data to make room for new entries.
+*   Significance: Indicates cache pressure and potential performance degradation
+    due to data eviction.
+*   High overflow counts suggest the cache size may need to be adjusted or the
+    caching strategy reevaluated.
 
 The same stats can also be found in a bugreport.
 
