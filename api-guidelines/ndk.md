@@ -279,11 +279,11 @@ even if that means adding more APIs to query state.
 
 ### Prefer new APIs to changing API behavior <a name="behavior-changes"></a>
 
-1.  Prefer new APIs to substantially changing behavior or meaning. New APIs are
-    self-documenting as when they were added to the platform, whereas behavior
-    changes are only surfaced in documentation but not otherwise guarded by lint
-    or other automated checks. Behavior changes can be appropriate when
-    backwards compatibility or overall API meaning is preserved.
+1.  Prefer new APIs to substantially changing behavior or meaning. It is easy to
+    tell when new APIs are added to the platform, whereas behavior changes are
+    only surfaced in documentation but not otherwise guarded by lint or other
+    automated checks. Behavior changes can be appropriate when backwards
+    compatibility or overall API meaning is preserved.
 
 2.  When a behavior change is required, consider enabling the new behavior based
     on `targetSdkVersion`. This helps developers maintain bug compatibility, but
