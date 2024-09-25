@@ -113,20 +113,10 @@ binder_status_t AIBinder_getExtension(AIBinder* binder, AIBinder** outExt) __INT
 #endif
 ```
 
-The API level is already annotated by the `__INTRODUCED_IN` macro. With the
-annotation, the compiler triggers an error when the method shouldn't be used
-(previously it didn't and that's why guards used to be required). Now, the `#if`
-guard is not only redundant, but also makes it impossible for the clients to use
-the methods even when it is safe to do so (i.e. the existence of the API on the
-platform is guaranteed). For example, a client should be able to use APIs whose
-`api_level` is higher than its target sdk version, using the
-`__builtin_available()` macro as shown below.
-
-```
-if (__builtin_available(android __ANDROID_API_R__,*)) {
-  binder_status_t ok = AIBinder_getExtension(binder, &ext);
-}
-```
+The `__INTRODUCED_IN` annotation causes Clang to trigger an error when the
+method is unavailable. An additional `#if` guard is not only redundant, but also
+makes it difficult for the clients to use the APIs conditionally as described in
+https://developer.android.com/ndk/guides/using-newer-apis.
 
 ### Types & enums should be documented with the API level added <a name="compatibilty-types-enums"></a>
 
