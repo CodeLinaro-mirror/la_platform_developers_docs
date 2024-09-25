@@ -263,6 +263,9 @@ not need any annotations; the guidelines in this section do not apply.
     as documented, and the C++ wrapper could alter behavior. All exposed APIs
     must be tested directly.
 
+Tip: Negative tests for APIs which abort on failure can still be tested using
+[death tests].
+
 Even if the only test that can be written is a test that the API can be called,
 that is still a valuable test because it proves that the API was exposed to the
 NDK. Whenever possible though, the test should verify some observable behavior,
@@ -635,21 +638,26 @@ or void if there is no output.**
 
 ### allocation/accessor methods {.numbered}
 
-**For allocation/accessor methods where the only meaningful failure is out of memory or similar, return the pointer and use NULL for errors.**
+**For allocation/accessor methods where there's only a single failure mode,
+return the pointer and use NULL for errors.**
 
-Example: only failure is `ENOMEM`: `AMediaDataSource* AMediaDataSource_new();`
+Examples:
 
-Example: only failure is not set: `ALooper* ALooper_forThread();`
+```c++
+// Returns NULL when OOM.
+AMediaDataSource* _Nullable AMediaDataSource_new();
+
+// Returns NULL when the calling thread has no assigned Looper.
+ALooper* _Nullable ALooper_forThread();
+```
+
+In both of these examples a `_Nonnull` return type and an implementation that
+aborts is also acceptable. Whichever you choose, document it.
 
 ### Methods with non-trivial error possibilities {.numbered}
 
-1. For methods with a non-trivial error possibility or multiple unique
-   error types, **use an error return value and use an output parameter to
-   return any results**
-
-4. For APIs where the only error possibility is the result of a trivial check,
-   such as a basic getter method where the only failure is a nullptr, do not
-   introduce an error handling path but instead abort on bad parameters.
+For methods with a non-trivial error possibility or multiple unique error types,
+**use an error return value and use an output parameter to return any results**
 
 ```c++ {.good}
 size_t AList_getSize(const AList*);
@@ -659,6 +667,21 @@ size_t AList_getSize(const AList*);
 status_t AList_getSize(const AList*, const size_t* outSize);
 ```
 
+### Abort for trivial programmer errors {.numbered}
+
+For APIs where the only error possibility is the result of a trivial check, such
+as passing `nullptr` to a `_Nonnull` argument, the implementation should `abort`
+rather than return an error.
+
+Tip: Such APIs can still be tested using [death tests].
+
+A common case where aborts should **not** be used is for invalid flags or enum
+values passed to an API that may have new valid inputs added in future releases.
+Developers should be able to pass new values to the API on an old device and
+receive a "not supported" error rather than needing to check for availability
+before making the call to avoid a crash.
+
+[death tests]: https://github.com/google/googletest/blob/main/docs/advanced.md#death-tests
 
 ### Include a quality abort message {.numbered}
 
