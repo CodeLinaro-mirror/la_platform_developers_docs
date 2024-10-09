@@ -213,8 +213,9 @@ arbitrary mutation of the future's value and has error-prone defaults
 Conversely, `java.util.concurrent.Future` is missing non-blocking listening,
 making it hard to use with asynchronous code.
 
-In **platform code**, prefer a combination of a completion callback, `Executor`,
-and if the API supports cancellation `CancellationSignal`.
+In **platform code** and **low-level library APIs consumed by both Kotlin and
+Java**, prefer a combination of a completion callback, `Executor`, and if the
+API supports cancellation `CancellationSignal`.
 
 ```java {.good .no-copy}
 public void asyncLoadFoo(android.os.CancellationSignal cancellationSignal,
@@ -222,16 +223,17 @@ public void asyncLoadFoo(android.os.CancellationSignal cancellationSignal,
     android.os.OutcomeReceiver<FooResult, Throwable> callback);
 ```
 
-In **libraries and apps**, prefer Guava's `ListenableFuture`.
-
-```java {.good .no-copy}
-public com.google.common.util.concurrent.ListenableFuture<Foo> asyncLoadFoo();
-```
-
 If you are **targeting Kotlin**, prefer `suspend` functions.
 
 ```kotlin {.good .no-copy}
 suspend fun asyncLoadFoo(): Foo
+```
+
+In **Java-specific integration libraries**, Guava's `ListenableFuture` may be
+used.
+
+```java {.good .no-copy}
+public com.google.common.util.concurrent.ListenableFuture<Foo> asyncLoadFoo();
 ```
 
 ### Do not use `Optional` <a name="classes-avoid-optional"></a>
