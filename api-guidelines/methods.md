@@ -944,8 +944,8 @@ public int getNavigationMode();
 public void setNavigationMode(@NavigationMode int mode);
 ```
 
-Notice that the constants must be defined in the class that will use them, not
-in a subclass or interface.
+Note: the constants (and the `@IntDef` using them) must be defined in the class
+that will use them, not in a subclass or interface.
 
 Methods are **recommended** to check the validity of the annotated parameters
 and throw an `IllegalArgumentException` if the parameter is not part of the
