@@ -116,6 +116,11 @@ example `IllegalArgumentException` or `IllegalStateException`, the exception
 must be documented with an explanation of why the exception is thrown. The
 thrown exception should also indicate why it was thrown.
 
+Certain cases of unchecked exception are considered implicit and do not need to
+be documented, such as any `NullPointerException` or an
+`IllegalArgumentException` where an argument does not match an `@IntDef` or
+similar annotation which embeds the API contract into the method signature.
+
 ```java {.good .no-copy}
 /**
  * ...
