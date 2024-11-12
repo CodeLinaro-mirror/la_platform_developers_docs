@@ -139,7 +139,8 @@ accept different types of arguments if the method is polymorphic. If the
 overloaded method does something fundamentally different, then give it a new
 name.
 
-Note: The guideline on placement of [single abstract method](#sam-types)
+Note: The guideline on placement of
+[single abstract method](https://developer.android.com/kotlin/interop#lambda-parameters)
 parameters (ex. `Runnable`, listeners) overrides this guideline. In cases where
 a developer could reasonably expected to write the body of a SAM class as a
 lambda, the SAM class parameter should be placed last.
