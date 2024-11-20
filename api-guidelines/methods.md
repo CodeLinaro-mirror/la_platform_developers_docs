@@ -419,7 +419,7 @@ be properlty documented in both the setter and the getter.
  */
 ```
 
-#### Builder setters *may* be provided for mutable properties where setters are available on the build class <a name="builders-mutable-setters"></a>
+#### Builder setters *may* be provided for mutable properties where setters are available on the built class <a name="builders-mutable-setters"></a>
 
 If your class has mutable properties and needs a `Builder` class, first ask
 yourself whether your class should *actually* have mutable properties.
@@ -494,7 +494,7 @@ public class Tone {
 }
 ```
 
-#### Builder classes are expected to declare a build() method <a name="builder-must-declare-build"></a>
+#### Builder classes are expected to declare a `build()` method <a name="builder-must-declare-build"></a>
 
 #### Builder method naming <a name="builder-method-naming"></a>
 
