@@ -963,7 +963,7 @@ combined with &amp; and I:
   FLAG_USE_LOGO,
   FLAG_SHOW_HOME,
   FLAG_HOME_AS_UP,
-});
+})
 @Retention(RetentionPolicy.SOURCE)
 public @interface DisplayOptions {}
 ```
