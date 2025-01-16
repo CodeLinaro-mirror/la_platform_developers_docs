@@ -197,11 +197,11 @@ For example, see
 To track when apps are frozen or unfrozen:
 
 ```java
-ActivityManager.registerUidFrozenStateChangedCallback(executor, callback);
+IBinder binder = <...>;
+binder.addFrozenStateChangeCallback(executor, callback);
 ```
 
-<!-- TODO(shayba): add an example change once such a change exists. -->
-<!-- TODO(shayba): replace with per-pid APIs after we've added them. -->
+Example change: [ag/30850473 DisplayManagerService listens for frozen binder updates](https://googleplex-android-review.git.corp.google.com/c/platform/frameworks/base/+/30850473).
 
 #### Strategies for resuming dispatching app callbacks
 
@@ -209,6 +209,37 @@ Whether you pause dispatching app callbacks when the app enters the cached state
 or the frozen state, when the app exits the respective state you should resume
 dispatching the app's registered callbacks once the app exits the respective
 state until the app has unregistered its callback or the app process dies.
+
+For example:
+
+```java
+IBinder binder = <...>;
+bool shouldSendCallbacks = true;
+binder.addFrozenStateChangeCallback(executor, (who, state) -> {
+    if (state == IBinder.FrozenStateChangeCallback.STATE_FROZEN) {
+        shouldSendCallbacks = false;
+    } else if (state == IBinder.FrozenStateChangeCallback.STATE_UNFROZEN) {
+        shouldSendCallbacks = true;
+    }
+});
+```
+
+Alternatively, you can use `RemoteCallbackList` which takes care of not
+delivering callbacks to the target process when it is frozen.
+
+For example:
+
+```java
+RemoteCallbackList<IInterface> rc =
+        new RemoteCallbackList.Builder<IInterface>(
+                        RemoteCallbackList.FROZEN_CALLEE_POLICY_DROP)
+                .setExecutor(executor)
+                .build();
+rc.register(callback);
+rc.broadcast((callback) -> callback.foo(bar));
+```
+
+`callback.foo()` would only be invoked if the process is not frozen.
 
 Apps often save updates they received via callbacks as a snapshot of the latest
 state. Consider a hypothetical API for apps to monitor the remaining battery
@@ -220,10 +251,21 @@ interface BatteryListener {
 }
 ```
 
-Apps may cache the last value seen as the current battery percentage remaining.
-For this reason, resuming dispatching is not enough; you should also immediately
-notify the app of the current remaining battery percentage so that it can "catch
-up."
+Consider the scenario where multiple state change events happen when an app is
+frozen. When the app is unfrozen, you should deliver only the most recent state
+to the app and drop other stale state changes. This delivery should happen
+immediately when the app is unfrozen so the app can "catch up". This can be
+achieved as following:
+
+```java
+RemoteCallbackList<IInterface> rc =
+        new RemoteCallbackList.Builder<IInterface>(
+                        RemoteCallbackList.FROZEN_CALLEE_POLICY_ENQUEUE_MOST_RECENT)
+                .setExecutor(executor)
+                .build();
+rc.register(callback);
+rc.broadcast((callback) -> callback.onBatteryPercentageChanged(value));
+```
 
 In some cases, you may track the last value delivered to the app so the app
 doesn't need to be notified of the same value once it is unfrozen.
