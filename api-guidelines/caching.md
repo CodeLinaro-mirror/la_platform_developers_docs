@@ -385,14 +385,14 @@ through tuning.
 ### Binder call counts and latencies
 
 Look in
-[Pitot Binder metrics](https://pitot-autopush.corp.google.com/u/0/metric_index?release=dogfood-group:Trunk%20Releases&comparison=target&device_view=standard_next&duration=28&feature=SAM_TABLES)
+[Pitot Binder metrics](https://apconsole.corp.google.com/u/0/metric_index?release=dogfood-group:Trunk%20Releases&comparison=target&device_view=standard_next&duration=28)
 for trace-based metrics on binder call counts and binder call latencies. Binder
 interfaces with a high volume of calls or a high latency per call are good
 candidates for caching, provided that they meet the other properties listed
 above.
 
 You will find this page particularly helpful:
-[distribution of binder calls count on battery](https://pitot-autopush.corp.google.com/u/0/metric_detail/901?release=dogfood-group:Trunk%20Releases&comparison=target&device_view=standard_next&duration=28&timeline.hideSessionThreshold=0&feature=SAM_TABLES&appLaunches=2,4,3,5,6,7)
+[distribution of binder calls count on battery](https://apconsole.corp.google.com/u/0/metric_detail/901?release=dogfood-group:Trunk%20Releases&comparison=target&device_view=standard_next&duration=28&timeline.hideSessionThreshold=0&appLaunches=2,4,3,5,6,7)
 
 Additionally, you can use the go/trace-binder-spam dashboard to find examples of
 binder spam from field traces. Once you found a spammed interface, you can open
@@ -410,7 +410,7 @@ lifetime definition.
 ### Cache sizes
 
 The
-[Java heap classes](https://pitot-autopush.corp.google.com/u/0/memory/java_heap_classes?release=dogfood-group:Trunk%20Releases&comparison=target&device_view=standard_next&duration=28&feature=SAM_TABLES&process=system_server)
+[Java heap classes](https://apconsole.corp.google.com/u/0/memory/java_heap_classes?release=dogfood-group:Trunk%20Releases&comparison=target&device_view=standard_next&duration=28&process=system_server)
 dashboard can be used to find examples where a cache is dominating more memory
 than is expected, and suggest tuning opportunities.
 
