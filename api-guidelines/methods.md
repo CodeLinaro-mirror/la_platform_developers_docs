@@ -504,8 +504,8 @@ Builder methods names should use `setFoo()` / `addFoo()` / `clearFoo()` style.
 
 A builder's `build()` method is expected to return a non-null instance of the
 constructed object. In the event that the object cannot be created due to
-invalid parameters, validation can be deferred to the build method and
-an `IllegalStateException` should be thrown.
+invalid parameters, validation can be deferred to the build method and an
+`IllegalStateException` should be thrown.
 
 ### Do not expose internal locks <a name="avoid-synchronized"></a>
 
@@ -529,6 +529,30 @@ public void doThing() {
   }
 }
 ```
+
+### Accessor-styled methods should follow Kotlin property guidelines
+
+When viewed from Kotlin sources, accessor-styled methods -- those using the
+`get`, `set`, or `is` prefixes -- will also be available as Kotlin properties.
+For example, `int getField()` defined in Java is available in Kotlin as the
+property `val field: Int`.
+
+For this reason, and to generally meet developer expectations around accessor
+method behavior, methods using accessor method prefixes should behave similarly
+to Java fields. Avoid using accessor-style prefixes when:
+
+-   The method has side effects -- prefer a more descriptive method name
+-   The method involves non-trivial computational work to return a value --
+    prefer `compute`
+-   The method involves non-trivial work to return a value, such as IPC or other
+    I/O -- prefer `fetch`
+-   The method blocks the thread until it can return a value -- prefer `await`
+-   The method returns a new object instance on every call -- prefer `create`
+-   The method may not successfully return a value -- prefer `request`
+
+Note that performing non-trivial work once and caching the value for subsequent
+calls still counts as performing non-trivial work. Jank is not amortized across
+frames.
 
 ### Use `is` prefix for boolean accessor methods <a name="boolean-methods"></a>
 
@@ -894,9 +918,9 @@ should be added for developers who do not want to null check.
 
 **Interface methods:** new APIs should add the proper annotation when
 implementing interface methods, like `Parcelable.writeToParcel()` (i.e, that
-method in the implementing class should be
-`writeToParcel(@NonNull Parcel, int)`, not `writeToParcel(Parcel, int)`);
-existing APIs that are lacking the annotations don't need to be "fixed", though.
+method in the implementing class should be `writeToParcel(@NonNull Parcel,
+int)`, not `writeToParcel(Parcel, int)`); existing APIs that are lacking the
+annotations don't need to be "fixed", though.
 
 ##### Nullability enforcement { #nullability }
 
@@ -1146,12 +1170,12 @@ correctly-typed, and immutable collection object.
 Where type annotations are supported, always prefer `@NonNull` for collection
 elements.
 
-You should also prefer `@NonNull` when using arrays instead of collections
-(see [previous item](#methods-prefer-collection-over-array)). If object
-allocation is a concern, create a constant and pass it along - after
-all, an empty array is immutable. Example:
+You should also prefer `@NonNull` when using arrays instead of collections (see
+[previous item](#methods-prefer-collection-over-array)). If object allocation is
+a concern, create a constant and pass it along - after all, an empty array is
+immutable. Example:
 
-``` java {.good}
+```java {.good}
 private static final int[] EMPTY_USER_IDS = new int[0];
 
 @NonNull
@@ -1197,7 +1221,7 @@ public Set<PermissionInfo> getGrantedPermissions() {
 APIs that return collections should ideally not modify the returned collection
 object after returning. If the returned collection must change or be reused in
 some way -- for example, an adapted view of a mutable data set -- the precise
-behavior of _when_ the contents can change must be explicitly documented and/or
+behavior of *when* the contents can change must be explicitly documented and/or
 follow established API naming conventions.
 
 ```kotlin {.good .no-copy}
@@ -1231,7 +1255,7 @@ fun add(other: DataContainer): DataContainer {
 }
 ```
 
-In _extremely_ limited cases, some performance-sensitive code may benefit from
+In *extremely* limited cases, some performance-sensitive code may benefit from
 object pooling or reuse. *Do not* write your own object pool data structure and
 *do not* expose reused objects in public APIs. In either case, be extremely
 careful about managing concurrent access.
@@ -1499,9 +1523,9 @@ public void clearFooCallback()
 
 Android's `Handler` was used as a standard for redirecting callback execution to
 a specific `Looper` thread in the past. This standard was changed to prefer
-`Executor` as most app developers manage their own thread pools, making the
-main or UI thread the only `Looper` thread available to the app. Use `Executor`
-to give developers the control they need to reuse their existing/preferred
+`Executor` as most app developers manage their own thread pools, making the main
+or UI thread the only `Looper` thread available to the app. Use `Executor` to
+give developers the control they need to reuse their existing/preferred
 execution contexts.
 
 Modern concurrency libraries like kotlinx.coroutines or RxJava provide their own
@@ -1529,8 +1553,8 @@ This exception request is granted **situationally.** Preference is for
 use the new `Executor` implementation. (`myHandler::post` is a valid
 `Executor`!) Depending on the size of the class, number of existing `Handler`
 methods, and likelihood that developers would need to use existing `Handler`
-based methods alongside the new method, an exception may be granted to add a
-new `Handler`-based method.
+based methods alongside the new method, an exception may be granted to add a new
+`Handler`-based method.
 
 ### Symmetry in Registration <a name="callbacks-symmetry"></a>
 
@@ -1629,11 +1653,11 @@ methods with the convenience of a plain function call without blocking the
 calling thread. These 1-1 extensions for platform APIs may be offered as part of
 the `androidx.core:core-ktx` artifact in Jetpack when combined with standard
 version compatibility checks and considerations. See the documentation for
-[asOutcomeReceiver](https://developer.android.com/reference/kotlin/androidx/core/os/package-summary#(kotlin.coroutines.Continuation).asOutcomeReceiver())
+[asOutcomeReceiver](https://developer.android.com/reference/kotlin/androidx/core/os/package-summary#\(kotlin.coroutines.Continuation\).asOutcomeReceiver\(\))
 for more information, cancellation considerations and samples.
 
-Async methods that do not match the semantics of a method returning a result
-or throwing an exception when its work is complete should **not** use
+Async methods that do not match the semantics of a method returning a result or
+throwing an exception when its work is complete should **not** use
 `OutcomeReceiver` as a callback type. Instead consider one of the other options
 listed below.
 
